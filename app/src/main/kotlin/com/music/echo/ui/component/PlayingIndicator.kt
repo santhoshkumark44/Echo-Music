@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
 import echo.music.iad1tya.ui.theme.NothingRed
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import kotlin.random.Random
 import kotlinx.coroutines.delay
@@ -51,6 +53,15 @@ fun PlayingIndicator(
         peakColor = NothingRed,
       )
     }
+    return
+  }
+  if (androidx.compose.material3.MaterialTheme.isMetalGreenTheme) {
+    MetalGreenEqualizer(
+      modifier = modifier,
+      bars = bars,
+      barWidth = barWidth,
+      barColor = androidx.compose.material3.MaterialTheme.metalGreen.accent,
+    )
     return
   }
 
@@ -110,6 +121,11 @@ fun PlayingIndicatorBox(
             isPlaying = true,
             activeColor = androidx.compose.material3.MaterialTheme.nothing.textPrimary,
             peakColor = NothingRed,
+          )
+        } else if (androidx.compose.material3.MaterialTheme.isMetalGreenTheme) {
+          MetalGreenEqualizer(
+            modifier = Modifier.height(22.dp),
+            barColor = androidx.compose.material3.MaterialTheme.metalGreen.accent,
           )
         } else {
           PlayingIndicator(

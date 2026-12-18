@@ -120,13 +120,23 @@ fun PodcastsScreen(
     isRefreshing = isRefreshing,
     onRefresh = viewModel::refresh,
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
-        state = pullRefreshState,
-        isRefreshing = isRefreshing,
-        modifier =
-          Modifier.align(Alignment.TopCenter)
-            .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
-      )
+      if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+        echo.music.iad1tya.ui.component.MetalGreenPullToRefreshIndicator(
+          state = pullRefreshState,
+          isRefreshing = isRefreshing,
+          modifier =
+            Modifier.align(Alignment.TopCenter)
+              .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
+        )
+      } else {
+        PullToRefreshDefaults.LoadingIndicator(
+          state = pullRefreshState,
+          isRefreshing = isRefreshing,
+          modifier =
+            Modifier.align(Alignment.TopCenter)
+              .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
+        )
+      }
     },
     modifier = Modifier.fillMaxSize(),
   ) {
@@ -262,7 +272,11 @@ fun PodcastsScreen(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             contentAlignment = Alignment.Center,
           ) {
-            LoadingIndicator(modifier = Modifier.size(36.dp))
+            if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+              echo.music.iad1tya.ui.component.MetalGreenLoadingIndicator(size = 36.dp)
+            } else {
+              LoadingIndicator(modifier = Modifier.size(36.dp))
+            }
           }
         }
       }
@@ -277,7 +291,11 @@ fun PodcastsScreen(
               modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 12.dp),
               contentAlignment = Alignment.Center,
             ) {
-              ContainedLoadingIndicator()
+              if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+                echo.music.iad1tya.ui.component.MetalGreenContainedLoadingIndicator()
+              } else {
+                ContainedLoadingIndicator()
+              }
             }
             ShimmerHost(modifier = Modifier.fillMaxWidth()) {
               Column(

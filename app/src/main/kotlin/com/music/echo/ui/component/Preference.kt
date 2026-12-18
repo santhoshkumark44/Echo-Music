@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.R
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import kotlin.math.roundToInt
 
@@ -191,6 +192,12 @@ fun SwitchPreference(
     trailingContent = {
       if (MaterialTheme.isNothingTheme) {
         NothingSwitch(
+          checked = checked,
+          onCheckedChange = onCheckedChange,
+          enabled = isEnabled,
+        )
+      } else if (MaterialTheme.isMetalGreenTheme) {
+        MetalGreenSwitch(
           checked = checked,
           onCheckedChange = onCheckedChange,
           enabled = isEnabled,

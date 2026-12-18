@@ -134,6 +134,7 @@ import echo.music.iad1tya.ui.component.EpisodeDetails
 import echo.music.iad1tya.ui.component.HeartBurstIcon
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.LocalMenuState
+import echo.music.iad1tya.ui.component.MetalGreenContainedLoadingIndicator
 import echo.music.iad1tya.ui.component.NavigationTitle
 import echo.music.iad1tya.ui.component.OnlineBlur
 import echo.music.iad1tya.ui.component.YouTubeGridItem
@@ -144,6 +145,7 @@ import echo.music.iad1tya.ui.menu.YouTubePlaylistMenu
 import echo.music.iad1tya.ui.menu.YouTubeSelectionSongMenu
 import echo.music.iad1tya.ui.menu.YouTubeSongMenu
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
@@ -310,7 +312,11 @@ fun OnlinePlaylistScreen(
               modifier = Modifier.fillMaxWidth().padding(32.dp),
               contentAlignment = Alignment.Center,
             ) {
-              ContainedLoadingIndicator()
+              if (MaterialTheme.isMetalGreenTheme) {
+                MetalGreenContainedLoadingIndicator()
+              } else {
+                ContainedLoadingIndicator()
+              }
             }
           }
         }
@@ -441,7 +447,11 @@ fun OnlinePlaylistScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 contentAlignment = Alignment.Center,
               ) {
-                ContainedLoadingIndicator()
+                if (MaterialTheme.isMetalGreenTheme) {
+                  MetalGreenContainedLoadingIndicator()
+                } else {
+                  ContainedLoadingIndicator()
+                }
               }
             }
           }

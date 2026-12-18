@@ -409,9 +409,16 @@ fun UpdateScreen(navController: NavHostController) {
           Box(modifier = contentModifier, contentAlignment = Alignment.Center) {
             when (val currentStatus = status) {
               is EchoUpdateStatus.Checking -> {
-                androidx.compose.material3.ContainedLoadingIndicator(
-                  modifier = Modifier.size(64.dp),
-                )
+                if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+                  echo.music.iad1tya.ui.component.MetalGreenContainedLoadingIndicator(
+                    containerSize = 64.dp,
+                    indicatorSize = 36.dp,
+                  )
+                } else {
+                  androidx.compose.material3.ContainedLoadingIndicator(
+                    modifier = Modifier.size(64.dp),
+                  )
+                }
               }
               is EchoUpdateStatus.NoUpdate -> {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

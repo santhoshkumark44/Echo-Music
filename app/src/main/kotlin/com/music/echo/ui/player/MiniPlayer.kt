@@ -126,6 +126,7 @@ import echo.music.iad1tya.ui.component.GlassComponent
 import echo.music.iad1tya.ui.component.HeartBurstIcon
 import echo.music.iad1tya.ui.component.Icon as MIcon
 import echo.music.iad1tya.ui.component.LocalGlassEffectConfig
+import echo.music.iad1tya.ui.component.MetalGreenCircularProgressArtwork
 import echo.music.iad1tya.ui.component.NothingCircularProgressArtwork
 import echo.music.iad1tya.ui.component.NothingMiniProgressLine
 import echo.music.iad1tya.ui.component.isGlassSupported
@@ -134,7 +135,9 @@ import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.PlayerColorExtractor
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
@@ -199,6 +202,8 @@ fun MiniPlayer(
   if (useFloatingNavBar) {
     val isNothing = MaterialTheme.isNothingTheme
     val tokens = MaterialTheme.nothing
+    val isMetalGreen = MaterialTheme.isMetalGreenTheme
+    val metalTokens = MaterialTheme.metalGreen
     val miniPlayerBackground by
       rememberEnumPreference(
         MiniPlayerBackgroundStyleKey,
@@ -222,6 +227,7 @@ fun MiniPlayer(
     val glassConfig = LocalGlassEffectConfig.current
     val useGlass =
       !isNothing &&
+        !isMetalGreen &&
         (miniPlayerBackground == PlayerBackgroundStyle.LIQUID_GLASS ||
           glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER)) &&
         isGlassSupported()
@@ -229,6 +235,7 @@ fun MiniPlayer(
     val bgTint =
       when {
         isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+        isMetalGreen -> metalTokens.surface1
         useGlass -> Color.Transparent
         pureBlack -> Color.Black
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -240,6 +247,10 @@ fun MiniPlayer(
           Modifier.clip(RoundedCornerShape(percent = 50))
             .background(bgTint)
             .border(1.dp, tokens.border, RoundedCornerShape(percent = 50))
+        isMetalGreen ->
+          Modifier.clip(RoundedCornerShape(percent = 50))
+            .background(bgTint)
+            .border(1.dp, metalTokens.border, RoundedCornerShape(percent = 50))
         useGlass ->
           Modifier.liquidGlass(
             config = glassConfig,
@@ -254,8 +265,8 @@ fun MiniPlayer(
           .fillMaxWidth()
           .height(MiniPlayerHeight)
           .padding(
-            horizontal = if (isNothing) 12.dp else 16.dp,
-            vertical = if (isNothing) 0.dp else 8.dp,
+            horizontal = if (isNothing || isMetalGreen) 12.dp else 16.dp,
+            vertical = if (isNothing || isMetalGreen) 0.dp else 8.dp,
           ),
       contentAlignment = Alignment.Center,
     ) {
@@ -264,6 +275,7 @@ fun MiniPlayer(
         contentColor =
           when {
             isNothing -> tokens.textPrimary
+            isMetalGreen -> metalTokens.textPrimary
             useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
               glassConfig.textColor
             pureBlack -> androidx.compose.ui.graphics.Color.White
@@ -332,15 +344,19 @@ private fun NewMiniPlayer(
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val glassConfig = LocalGlassEffectConfig.current
   val useGlass =
     !isNothing &&
+      !isMetalGreen &&
       (miniPlayerBackground == PlayerBackgroundStyle.LIQUID_GLASS ||
         glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER)) &&
       isGlassSupported()
   val bgTint =
     when {
       isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+      isMetalGreen -> metalTokens.surface1
       useGlass -> Color.Transparent
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -422,6 +438,7 @@ private fun NewMiniPlayer(
   val primaryColor =
     when {
       isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.accent
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor
       isDynamicBackground && !useGlass -> androidx.compose.ui.graphics.Color.White
@@ -430,6 +447,7 @@ private fun NewMiniPlayer(
   val onPrimaryColor =
     when {
       isNothing -> tokens.canvas
+      isMetalGreen -> metalTokens.onAccent
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor
       isDynamicBackground && !useGlass -> androidx.compose.ui.graphics.Color.Black
@@ -438,6 +456,7 @@ private fun NewMiniPlayer(
   val outlineColor =
     when {
       isNothing -> tokens.border
+      isMetalGreen -> metalTokens.border
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor.copy(alpha = 0.5f)
       isDynamicBackground && !useGlass ->
@@ -447,12 +466,18 @@ private fun NewMiniPlayer(
   val onSurfaceColor =
     when {
       isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.textPrimary
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor
       isDynamicBackground && !useGlass -> androidx.compose.ui.graphics.Color.White
       else -> androidx.compose.material3.MaterialTheme.colorScheme.onSurface
     }
-  val errorColor = if (isNothing) NothingRed else MaterialTheme.colorScheme.error
+  val errorColor =
+    when {
+      isNothing -> NothingRed
+      isMetalGreen -> metalTokens.error
+      else -> MaterialTheme.colorScheme.error
+    }
 
   val animatedStartPadding by
     animateDpAsState(
@@ -554,12 +579,16 @@ private fun NewMiniPlayer(
               }
               .border(
                 1.dp,
-                if (isNothing) tokens.border else outlineColor.copy(alpha = 0.3f),
+                when {
+                  isNothing -> tokens.border
+                  isMetalGreen -> metalTokens.border
+                  else -> outlineColor.copy(alpha = 0.3f)
+                },
                 shape,
               )
           },
     ) {
-      if (!isNothing) {
+      if (!isNothing && !isMetalGreen) {
         MiniPlayerBackgroundLayer(
           style = miniPlayerBackground,
           mediaMetadata = mediaMetadata,
@@ -645,6 +674,15 @@ private fun NewMiniPlayerThumbnail(
 ) {
   if (MaterialTheme.isNothingTheme) {
     NothingCircularProgressArtwork(
+      progress = progressState.progress,
+      thumbnailUrl = mediaMetadata?.thumbnailUrl,
+      outerSize = 52.dp,
+      artworkSize = 38.dp,
+    )
+    return
+  }
+  if (MaterialTheme.isMetalGreenTheme) {
+    MetalGreenCircularProgressArtwork(
       progress = progressState.progress,
       thumbnailUrl = mediaMetadata?.thumbnailUrl,
       outerSize = 52.dp,
@@ -802,15 +840,19 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
   val pureBlack = if (isFollowTheme) globalPureBlack else pureBlackMini
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val glassConfig = LocalGlassEffectConfig.current
   val useGlass =
     !isNothing &&
+      !isMetalGreen &&
       (miniPlayerBackground == PlayerBackgroundStyle.LIQUID_GLASS ||
         glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER)) &&
       isGlassSupported()
   val bgTint =
     when {
       isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+      isMetalGreen -> metalTokens.surface1
       useGlass -> Color.Transparent
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -865,39 +907,50 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
       (600 / (1f + kotlin.math.exp(-(-11.44748 * swipeSensitivity + 9.04945)))).roundToInt()
     }
 
-  val primaryColor = MaterialTheme.colorScheme.onSurface
-  val trackColor = MaterialTheme.colorScheme.surfaceVariant
+  val primaryColor = if (isMetalGreen) metalTokens.accent else MaterialTheme.colorScheme.onSurface
+  val trackColor =
+    if (isMetalGreen) metalTokens.border else MaterialTheme.colorScheme.surfaceVariant
 
   Box(
     modifier =
       modifier
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
-        .widthIn(max = if (isTabletLandscape) 480.dp else if (isNothing) 420.dp else 340.dp)
+        .widthIn(
+          max =
+            if (isTabletLandscape) 480.dp else if (isNothing || isMetalGreen) 420.dp else 340.dp,
+        )
         .height(MiniPlayerHeight)
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
         .clip(
           RoundedCornerShape(
-            topStart = if (isNothing) 20.dp else 16.dp,
-            topEnd = if (isNothing) 20.dp else 16.dp,
+            topStart = if (isNothing || isMetalGreen) 20.dp else 16.dp,
+            topEnd = if (isNothing || isMetalGreen) 20.dp else 16.dp,
           ),
         )
         .background(
           when {
             isNothing -> tokens.surface1
+            isMetalGreen -> metalTokens.surface1
             pureBlack && isSystemInDarkTheme() -> Color.Black
             else -> MaterialTheme.colorScheme.surfaceContainer
           },
         )
         .then(
-          if (isNothing) {
-            Modifier.border(
-              1.dp,
-              tokens.border,
-              RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-            )
-          } else {
-            Modifier
+          when {
+            isNothing ->
+              Modifier.border(
+                1.dp,
+                tokens.border,
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+              )
+            isMetalGreen ->
+              Modifier.border(
+                1.dp,
+                metalTokens.border,
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+              )
+            else -> Modifier
           },
         )
         .let { baseModifier ->
@@ -1484,6 +1537,7 @@ private fun MiniPlayerControls(
       )
 
     val isNothing = MaterialTheme.isNothingTheme
+    val isMetalGreen = MaterialTheme.isMetalGreenTheme
     Box(
       contentAlignment = Alignment.Center,
       modifier =
@@ -1506,10 +1560,10 @@ private fun MiniPlayerControls(
         modifier =
           Modifier.matchParentSize()
             .graphicsLayer {
-              rotationZ = if (isNothing) 0f else rotation
+              rotationZ = if (isNothing || isMetalGreen) 0f else rotation
               clip = true
               shape =
-                if (!isNothing && wavyPlayPause)
+                if (!isNothing && !isMetalGreen && wavyPlayPause)
                   PolygonCookieShape(sides = 9, indent = cookieIndent)
                 else androidx.compose.foundation.shape.CircleShape
             }

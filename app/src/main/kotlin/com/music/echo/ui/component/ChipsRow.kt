@@ -57,7 +57,9 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.screens.OptionStats
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 @Composable
@@ -71,6 +73,8 @@ fun <E> ChipsRow(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Row(
     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     modifier =
@@ -112,21 +116,30 @@ fun <E> ChipsRow(
         },
         selected = isSelected,
         colors =
-          if (isNothing) {
-            FilterChipDefaults.filterChipColors(
-              containerColor = tokens.surface1,
-              labelColor = tokens.textSecondary,
-              selectedContainerColor = tokens.textPrimary,
-              selectedLabelColor = tokens.canvas,
-              selectedLeadingIconColor = NothingRed,
-            )
-          } else {
-            FilterChipDefaults.filterChipColors(
-              containerColor = containerColor,
-              selectedContainerColor = MaterialTheme.colorScheme.onSurface,
-              selectedLabelColor = MaterialTheme.colorScheme.surface,
-              selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
-            )
+          when {
+            isNothing ->
+              FilterChipDefaults.filterChipColors(
+                containerColor = tokens.surface1,
+                labelColor = tokens.textSecondary,
+                selectedContainerColor = tokens.textPrimary,
+                selectedLabelColor = tokens.canvas,
+                selectedLeadingIconColor = NothingRed,
+              )
+            isMetalGreen ->
+              FilterChipDefaults.filterChipColors(
+                containerColor = metalTokens.surface1,
+                labelColor = metalTokens.textSecondary,
+                selectedContainerColor = metalTokens.accent,
+                selectedLabelColor = metalTokens.onAccent,
+                selectedLeadingIconColor = metalTokens.onAccent,
+              )
+            else ->
+              FilterChipDefaults.filterChipColors(
+                containerColor = containerColor,
+                selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                selectedLabelColor = MaterialTheme.colorScheme.surface,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
+              )
           },
         onClick = { onValueUpdate(value) },
         leadingIcon =
@@ -147,11 +160,14 @@ fun <E> ChipsRow(
           } else {
             null
           },
-        shape = if (isNothing) CircleShape else RoundedCornerShape(cornerRadius),
+        shape = if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(cornerRadius),
         border =
-          if (isNothing) {
-            BorderStroke(1.dp, if (isSelected) tokens.textPrimary else tokens.border)
-          } else null,
+          when {
+            isNothing -> BorderStroke(1.dp, if (isSelected) tokens.textPrimary else tokens.border)
+            isMetalGreen ->
+              BorderStroke(1.dp, if (isSelected) metalTokens.accent else metalTokens.border)
+            else -> null
+          },
         modifier =
           Modifier.animateContentSize(
             animationSpec =
@@ -181,6 +197,8 @@ fun <Int> ChoiceChipsRow(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   var menuExpanded by remember { mutableStateOf(false) }
 
   var expandIconDegree by remember { mutableFloatStateOf(0f) }
@@ -235,19 +253,45 @@ fun <Int> ChoiceChipsRow(
               modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
             )
           },
-          shape = if (isNothing) CircleShape else RoundedCornerShape(16.dp),
-          border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
+          shape = if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(16.dp),
+          border =
+            when {
+              isNothing -> BorderStroke(1.dp, tokens.border)
+              isMetalGreen -> BorderStroke(1.dp, metalTokens.border)
+              else -> null
+            },
           colors =
             FilterChipDefaults.filterChipColors(
-              containerColor = if (isNothing) tokens.surface1 else containerColor,
+              containerColor =
+                when {
+                  isNothing -> tokens.surface1
+                  isMetalGreen -> metalTokens.surface1
+                  else -> containerColor
+                },
               selectedContainerColor =
-                if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+                when {
+                  isNothing -> tokens.textPrimary
+                  isMetalGreen -> metalTokens.accent
+                  else -> MaterialTheme.colorScheme.onSurface
+                },
               labelColor =
-                if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+                when {
+                  isNothing -> tokens.textPrimary
+                  isMetalGreen -> metalTokens.textPrimary
+                  else -> MaterialTheme.colorScheme.onSurface
+                },
               selectedLabelColor =
-                if (isNothing) tokens.canvas else MaterialTheme.colorScheme.surface,
+                when {
+                  isNothing -> tokens.canvas
+                  isMetalGreen -> metalTokens.onAccent
+                  else -> MaterialTheme.colorScheme.surface
+                },
               iconColor =
-                if (isNothing) tokens.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                when {
+                  isNothing -> tokens.textSecondary
+                  isMetalGreen -> metalTokens.accent
+                  else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
             ),
         )
 

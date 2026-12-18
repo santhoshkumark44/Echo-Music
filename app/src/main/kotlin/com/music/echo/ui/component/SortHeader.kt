@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.sp
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.PlaylistSongSortType
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -59,6 +61,8 @@ inline fun <reified T : Enum<T>> SortHeader(
   val displayDescending = showDescending == true && sortType != PlaylistSongSortType.CUSTOM
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
 
   SplitButtonLayout(
     leadingButton = {
@@ -67,12 +71,24 @@ inline fun <reified T : Enum<T>> SortHeader(
         colors =
           ButtonDefaults.buttonColors(
             containerColor =
-              if (isNothing) tokens.surface2 else MaterialTheme.colorScheme.surfaceContainerHigh,
+              when {
+                isNothing -> tokens.surface2
+                isMetalGreen -> metalTokens.surface2
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+              },
             contentColor =
-              if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+              when {
+                isNothing -> tokens.textPrimary
+                isMetalGreen -> metalTokens.textPrimary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+              },
           ),
         border =
-          if (isNothing) androidx.compose.foundation.BorderStroke(1.dp, tokens.border) else null,
+          when {
+            isNothing -> androidx.compose.foundation.BorderStroke(1.dp, tokens.border)
+            isMetalGreen -> androidx.compose.foundation.BorderStroke(1.dp, metalTokens.border)
+            else -> null
+          },
         modifier = Modifier.widthIn(min = 120.dp),
       ) {
         Text(
@@ -102,14 +118,24 @@ inline fun <reified T : Enum<T>> SortHeader(
             colors =
               ButtonDefaults.buttonColors(
                 containerColor =
-                  if (isNothing) tokens.surface2
-                  else MaterialTheme.colorScheme.surfaceContainerHigh,
+                  when {
+                    isNothing -> tokens.surface2
+                    isMetalGreen -> metalTokens.surface2
+                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                  },
                 contentColor =
-                  if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                  when {
+                    isNothing -> tokens.textPrimary
+                    isMetalGreen -> metalTokens.accent
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                  },
               ),
             border =
-              if (isNothing) androidx.compose.foundation.BorderStroke(1.dp, tokens.border)
-              else null,
+              when {
+                isNothing -> androidx.compose.foundation.BorderStroke(1.dp, tokens.border)
+                isMetalGreen -> androidx.compose.foundation.BorderStroke(1.dp, metalTokens.border)
+                else -> null
+              },
             modifier =
               Modifier.semantics {
                 stateDescription = if (sortDescending) "Descending" else "Ascending"

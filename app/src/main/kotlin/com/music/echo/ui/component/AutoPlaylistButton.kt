@@ -24,7 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 @Composable
@@ -37,14 +39,24 @@ fun AutoPlaylistButton(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Surface(
     shape = CircleShape,
-    color = if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceContainer,
+    color =
+      when {
+        isNothing -> tokens.surface1
+        isMetalGreen -> metalTokens.surface1
+        else -> MaterialTheme.colorScheme.surfaceContainer
+      },
     border =
       BorderStroke(
         1.dp,
-        if (isNothing) tokens.border
-        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+        when {
+          isNothing -> tokens.border
+          isMetalGreen -> metalTokens.border
+          else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+        },
       ),
     modifier =
       modifier.defaultMinSize(minHeight = 48.dp).clip(CircleShape).clickable(onClick = onClick),
@@ -56,7 +68,7 @@ fun AutoPlaylistButton(
       Icon(
         painter = painterResource(id = icon),
         contentDescription = null,
-        tint = iconTint,
+        tint = if (isMetalGreen) metalTokens.accent else iconTint,
         modifier = Modifier.size(20.dp),
       )
       Spacer(modifier = Modifier.width(8.dp))
@@ -64,7 +76,12 @@ fun AutoPlaylistButton(
         text = if (isNothing) title.uppercase() else title,
         style = if (isNothing) NothingTextStyles.monoBadge else MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
-        color = if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+        color =
+          when {
+            isNothing -> tokens.textPrimary
+            isMetalGreen -> metalTokens.textPrimary
+            else -> MaterialTheme.colorScheme.onSurface
+          },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),

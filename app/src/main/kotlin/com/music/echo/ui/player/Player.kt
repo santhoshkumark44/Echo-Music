@@ -99,7 +99,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -136,11 +135,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -232,6 +231,9 @@ import echo.music.iad1tya.ui.component.Icon as MIcon
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.LocalMenuState
 import echo.music.iad1tya.ui.component.Lyrics
+import echo.music.iad1tya.ui.component.MetalGreenAmbientBackdrop
+import echo.music.iad1tya.ui.component.MetalGreenContainedLoadingIndicator
+import echo.music.iad1tya.ui.component.MetalGreenLoadingIndicator
 import echo.music.iad1tya.ui.component.NothingCircleTransportButton
 import echo.music.iad1tya.ui.component.NothingDottedSeekbar
 import echo.music.iad1tya.ui.component.PlayerSliderTrack
@@ -247,7 +249,9 @@ import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.PlayerColorExtractor
 import echo.music.iad1tya.ui.theme.PlayerSliderColors
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.ui.utils.ShowOffsetDialog
@@ -359,21 +363,25 @@ fun BottomSheetPlayer(
 
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val playerBackgroundPref by
     rememberEnumPreference(
       key = PlayerBackgroundStyleKey,
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
-  val playerBackground = if (isNothing) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
+  val playerBackground =
+    if (isNothing || isMetalGreen) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
   val playerButtonsStyle by
     rememberEnumPreference(key = PlayerButtonsStyleKey, defaultValue = PlayerButtonsStyle.DEFAULT)
 
   val isSystemInDarkTheme = isSystemInDarkTheme()
   val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
   val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark) {
+    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark, isMetalGreen) {
       when {
         isNothing -> nothingTokens.isDark
+        isMetalGreen -> true
         darkTheme == DarkMode.AUTO -> isSystemInDarkTheme
         else -> darkTheme == DarkMode.ON
       }
@@ -382,12 +390,15 @@ fun BottomSheetPlayer(
   val dataSaverEnabled by
     rememberPreference(key = echo.music.iad1tya.constants.DataSaverEnabledKey, defaultValue = false)
   val enableCanvasPref by rememberPreference(CanvasThumbnailAnimationKey, defaultValue = false)
-  val enableCanvas = if (dataSaverEnabled || isEpisode || isNothing) false else enableCanvasPref
+  val enableCanvas =
+    if (dataSaverEnabled || isEpisode || isNothing || isMetalGreen) false else enableCanvasPref
 
   val shouldUseDarkButtonColors =
-    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark) {
+    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark, isMetalGreen) {
       if (isNothing) {
         nothingTokens.isDark
+      } else if (isMetalGreen) {
+        true
       } else {
         when (playerBackground) {
           PlayerBackgroundStyle.BLUR,
@@ -496,6 +507,8 @@ fun BottomSheetPlayer(
       val isLocal = mediaMetadata?.id?.isLocalMediaId() == true
       if (isNothing) {
         insetsController.isAppearanceLightStatusBars = !nothingTokens.isDark
+      } else if (isMetalGreen) {
+        insetsController.isAppearanceLightStatusBars = false
       } else if (
         isLocal ||
           playerBackground in
@@ -528,6 +541,7 @@ fun BottomSheetPlayer(
   val onBackgroundColor =
     when {
       isNothing -> nothingTokens.textPrimary
+      isMetalGreen -> metalTokens.textPrimary
       playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.secondary
       else -> MaterialTheme.colorScheme.onSurface
     }
@@ -624,8 +638,10 @@ fun BottomSheetPlayer(
             // How the last transition went: green beat match, amber smooth, red fallback.
             val verdictColor =
               when (dbg.lastVerdictLevel) {
-                echo.music.iad1tya.playback.MusicService.AutomixDebugInfo.VERDICT_BEAT_MATCH -> Color(0xFF69F0AE)
-                echo.music.iad1tya.playback.MusicService.AutomixDebugInfo.VERDICT_FALLBACK -> Color(0xFFFF5252)
+                echo.music.iad1tya.playback.MusicService.AutomixDebugInfo.VERDICT_BEAT_MATCH ->
+                  Color(0xFF69F0AE)
+                echo.music.iad1tya.playback.MusicService.AutomixDebugInfo.VERDICT_FALLBACK ->
+                  Color(0xFFFF5252)
                 else -> Color(0xFFFFD740)
               }
             Text(
@@ -839,6 +855,7 @@ fun BottomSheetPlayer(
       targetValue =
         when {
           isNothing -> nothingTokens.textPrimary
+          isMetalGreen -> metalTokens.textPrimary
           isLocalMedia -> Color.White
           playerBackground == PlayerBackgroundStyle.DEFAULT ->
             MaterialTheme.colorScheme.onBackground
@@ -852,6 +869,7 @@ fun BottomSheetPlayer(
       targetValue =
         when {
           isNothing -> nothingTokens.canvas
+          isMetalGreen -> metalTokens.canvas
           isLocalMedia -> Color.Black
           playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surface
           else -> Color.Black
@@ -984,6 +1002,7 @@ fun BottomSheetPlayer(
   val (textButtonColor, iconButtonColor) =
     when {
       isNothing -> Pair(nothingTokens.textPrimary, nothingTokens.canvas)
+      isMetalGreen -> Pair(metalTokens.accent, metalTokens.onAccent)
       isLocalMedia ||
         playerBackground == PlayerBackgroundStyle.BLUR ||
         playerBackground == PlayerBackgroundStyle.GRADIENT ||
@@ -1014,6 +1033,7 @@ fun BottomSheetPlayer(
   val (sideButtonContainerColor, sideButtonContentColor) =
     when {
       isNothing -> Pair(nothingTokens.surface1, nothingTokens.textPrimary)
+      isMetalGreen -> Pair(metalTokens.surface1, metalTokens.textPrimary)
       playerButtonsStyle == PlayerButtonsStyle.DEFAULT ->
         Pair(Color.White.copy(alpha = 0.2f), Color.White)
       playerButtonsStyle == PlayerButtonsStyle.PRIMARY ->
@@ -1159,7 +1179,9 @@ fun BottomSheetPlayer(
         duration =
           echo.music.iad1tya.playback.PlaybackCutoffGuard.computeDisplayDuration(
             // Only a metadata length that belongs to the song being played.
-            mediaMetadata?.takeIf { it.id == playerConnection.player.currentMediaItem?.mediaId }?.duration,
+            mediaMetadata
+              ?.takeIf { it.id == playerConnection.player.currentMediaItem?.mediaId }
+              ?.duration,
             playerConnection.displayDuration,
           )
       }
@@ -1239,6 +1261,7 @@ fun BottomSheetPlayer(
   val bottomSheetBackgroundColor =
     when {
       isNothing -> nothingTokens.canvas
+      isMetalGreen -> metalTokens.canvas
       isLocalMedia -> Color.Black
       playerBackground in
         listOf(
@@ -1263,7 +1286,11 @@ fun BottomSheetPlayer(
         mediaMetadata?.thumbnailUrl
           ?: playerConnection.player.currentMediaItem?.mediaMetadata?.artworkUri?.toString()
       Box(modifier = Modifier.fillMaxSize().background(bottomSheetBackgroundColor)) {
-        if (!isNothing) {
+        if (isMetalGreen) {
+          MetalGreenAmbientBackdrop(
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = backgroundAlphaProvider() },
+          )
+        } else if (!isNothing) {
           when (playerBackground) {
             PlayerBackgroundStyle.BLUR -> {
               AnimatedContent(
@@ -2010,7 +2037,11 @@ fun BottomSheetPlayer(
 
             if (mediaMetadata.artists.any { it.name.isNotBlank() }) {
               val artistTextColor =
-                if (isNothing) nothingTokens.textSecondary else TextBackgroundColor
+                when {
+                  isNothing -> nothingTokens.textSecondary
+                  isMetalGreen -> metalTokens.textSecondary
+                  else -> TextBackgroundColor
+                }
               val annotatedString = buildAnnotatedString {
                 mediaMetadata.artists.forEachIndexed { index, artist ->
                   val tag = "artist_${artist.id.orEmpty()}"
@@ -2103,7 +2134,7 @@ fun BottomSheetPlayer(
 
         if (useNewPlayerDesign) {
           val shareShape =
-            if (isNothing) {
+            if (isNothing || isMetalGreen) {
               CircleShape
             } else {
               RoundedCornerShape(
@@ -2115,7 +2146,7 @@ fun BottomSheetPlayer(
             }
 
           val favShape =
-            if (isNothing) {
+            if (isNothing || isMetalGreen) {
               CircleShape
             } else {
               RoundedCornerShape(
@@ -2126,14 +2157,29 @@ fun BottomSheetPlayer(
               )
             }
 
-          val middleShape = if (isNothing) CircleShape else RoundedCornerShape(3.dp)
-          val actionButtonBg = if (isNothing) nothingTokens.surface1 else textButtonColor
-          val actionButtonFg = if (isNothing) nothingTokens.textPrimary else iconButtonColor
+          val middleShape = if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(3.dp)
+          val actionButtonBg =
+            when {
+              isNothing -> nothingTokens.surface1
+              isMetalGreen -> metalTokens.surface1
+              else -> textButtonColor
+            }
+          val actionButtonFg =
+            when {
+              isNothing -> nothingTokens.textPrimary
+              isMetalGreen -> metalTokens.textPrimary
+              else -> iconButtonColor
+            }
           val actionBorderModifier =
-            if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+            when {
+              isNothing -> Modifier.border(1.dp, nothingTokens.border, CircleShape)
+              isMetalGreen -> Modifier.border(1.dp, metalTokens.border, CircleShape)
+              else -> Modifier
+            }
 
           Row(
-            horizontalArrangement = Arrangement.spacedBy(if (isNothing) 8.dp else 6.dp),
+            horizontalArrangement =
+              Arrangement.spacedBy(if (isNothing || isMetalGreen) 8.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             AnimatedContent(targetState = showInlineLyrics, label = "DownloadButton") { showLyrics
@@ -2211,7 +2257,11 @@ fun BottomSheetPlayer(
                     }
                     Download.STATE_QUEUED,
                     Download.STATE_DOWNLOADING -> {
-                      CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                      if (isMetalGreen) {
+                        MetalGreenLoadingIndicator(size = 20.dp, strokeWidth = 2.dp)
+                      } else {
+                        CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                      }
                     }
                     else -> {
                       Icon(
@@ -2260,7 +2310,8 @@ fun BottomSheetPlayer(
                 }
               } else {
                 Row(
-                  horizontalArrangement = Arrangement.spacedBy(if (isNothing) 8.dp else 6.dp),
+                  horizontalArrangement =
+                    Arrangement.spacedBy(if (isNothing || isMetalGreen) 8.dp else 6.dp),
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
                   FilledIconButton(
@@ -2269,26 +2320,43 @@ fun BottomSheetPlayer(
                     colors =
                       IconButtonDefaults.filledIconButtonColors(
                         containerColor =
-                          if (isDisliked)
-                            if (isNothing) nothingTokens.surface2
-                            else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
-                          else actionButtonBg,
+                          if (isDisliked) {
+                            when {
+                              isNothing -> nothingTokens.surface2
+                              isMetalGreen -> metalTokens.surface2
+                              else -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+                            }
+                          } else {
+                            actionButtonBg
+                          },
                         contentColor =
-                          if (isDisliked)
-                            if (isNothing) NothingRed else MaterialTheme.colorScheme.error
-                          else actionButtonFg,
+                          if (isDisliked) {
+                            when {
+                              isNothing -> NothingRed
+                              isMetalGreen -> metalTokens.error
+                              else -> MaterialTheme.colorScheme.error
+                            }
+                          } else {
+                            actionButtonFg
+                          },
                       ),
                     modifier =
                       Modifier.size(42.dp)
                         .then(
-                          if (isNothing) {
-                            Modifier.border(
-                              1.dp,
-                              if (isDisliked) NothingRed else nothingTokens.border,
-                              CircleShape,
-                            )
-                          } else {
-                            Modifier
+                          when {
+                            isNothing ->
+                              Modifier.border(
+                                1.dp,
+                                if (isDisliked) NothingRed else nothingTokens.border,
+                                CircleShape,
+                              )
+                            isMetalGreen ->
+                              Modifier.border(
+                                1.dp,
+                                if (isDisliked) metalTokens.error else metalTokens.border,
+                                CircleShape,
+                              )
+                            else -> Modifier
                           },
                         ),
                   ) {
@@ -2299,9 +2367,15 @@ fun BottomSheetPlayer(
                         ),
                       contentDescription = "Dislike",
                       tint =
-                        if (isDisliked)
-                          if (isNothing) NothingRed else MaterialTheme.colorScheme.error
-                        else actionButtonFg,
+                        if (isDisliked) {
+                          when {
+                            isNothing -> NothingRed
+                            isMetalGreen -> metalTokens.error
+                            else -> MaterialTheme.colorScheme.error
+                          }
+                        } else {
+                          actionButtonFg
+                        },
                       modifier = Modifier.size(22.dp),
                     )
                   }
@@ -2317,15 +2391,22 @@ fun BottomSheetPlayer(
                     modifier =
                       Modifier.size(42.dp)
                         .then(
-                          if (isNothing) {
-                            Modifier.border(
-                              1.dp,
-                              if (currentSong?.song?.liked == true) NothingRed
-                              else nothingTokens.border,
-                              CircleShape,
-                            )
-                          } else {
-                            Modifier
+                          when {
+                            isNothing ->
+                              Modifier.border(
+                                1.dp,
+                                if (currentSong?.song?.liked == true) NothingRed
+                                else nothingTokens.border,
+                                CircleShape,
+                              )
+                            isMetalGreen ->
+                              Modifier.border(
+                                1.dp,
+                                if (currentSong?.song?.liked == true) metalTokens.accent
+                                else metalTokens.border,
+                                CircleShape,
+                              )
+                            else -> Modifier
                           },
                         ),
                   ) {
@@ -2341,11 +2422,25 @@ fun BottomSheetPlayer(
           }
         } else {
           val legacyBg =
-            if (isNothing) nothingTokens.surface1 else textButtonColor.copy(alpha = 0.2f)
-          val legacyFg = if (isNothing) nothingTokens.textPrimary else textButtonColor
-          val legacyShape = if (isNothing) CircleShape else RoundedCornerShape(24.dp)
+            when {
+              isNothing -> nothingTokens.surface1
+              isMetalGreen -> metalTokens.surface1
+              else -> textButtonColor.copy(alpha = 0.2f)
+            }
+          val legacyFg =
+            when {
+              isNothing -> nothingTokens.textPrimary
+              isMetalGreen -> metalTokens.textPrimary
+              else -> textButtonColor
+            }
+          val legacyShape =
+            if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(24.dp)
           val legacyBorder =
-            if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+            when {
+              isNothing -> Modifier.border(1.dp, nothingTokens.border, CircleShape)
+              isMetalGreen -> Modifier.border(1.dp, metalTokens.border, CircleShape)
+              else -> Modifier
+            }
 
           AnimatedContent(targetState = showInlineLyrics, label = "DownloadButton") { showLyrics ->
             if (showLyrics) {
@@ -2409,20 +2504,31 @@ fun BottomSheetPlayer(
                 Modifier.size(40.dp)
                   .clip(legacyShape)
                   .background(
-                    if (isDisliked)
-                      if (isNothing) nothingTokens.surface2
-                      else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
-                    else legacyBg,
+                    if (isDisliked) {
+                      when {
+                        isNothing -> nothingTokens.surface2
+                        isMetalGreen -> metalTokens.surface2
+                        else -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
+                      }
+                    } else {
+                      legacyBg
+                    },
                   )
                   .then(
-                    if (isNothing) {
-                      Modifier.border(
-                        1.dp,
-                        if (isDisliked) NothingRed else nothingTokens.border,
-                        CircleShape,
-                      )
-                    } else {
-                      Modifier
+                    when {
+                      isNothing ->
+                        Modifier.border(
+                          1.dp,
+                          if (isDisliked) NothingRed else nothingTokens.border,
+                          CircleShape,
+                        )
+                      isMetalGreen ->
+                        Modifier.border(
+                          1.dp,
+                          if (isDisliked) metalTokens.error else metalTokens.border,
+                          CircleShape,
+                        )
+                      else -> Modifier
                     },
                   )
                   .clickable(onClick = onToggleDislike),
@@ -2434,8 +2540,15 @@ fun BottomSheetPlayer(
                   ),
                 contentDescription = "Dislike",
                 tint =
-                  if (isDisliked) if (isNothing) NothingRed else MaterialTheme.colorScheme.error
-                  else legacyFg,
+                  if (isDisliked) {
+                    when {
+                      isNothing -> NothingRed
+                      isMetalGreen -> metalTokens.error
+                      else -> MaterialTheme.colorScheme.error
+                    }
+                  } else {
+                    legacyFg
+                  },
                 modifier = Modifier.align(Alignment.Center).size(22.dp),
               )
             }
@@ -2482,15 +2595,22 @@ fun BottomSheetPlayer(
                     .clip(legacyShape)
                     .background(legacyBg)
                     .then(
-                      if (isNothing) {
-                        Modifier.border(
-                          1.dp,
-                          if (currentSong?.song?.liked == true) NothingRed
-                          else nothingTokens.border,
-                          CircleShape,
-                        )
-                      } else {
-                        Modifier
+                      when {
+                        isNothing ->
+                          Modifier.border(
+                            1.dp,
+                            if (currentSong?.song?.liked == true) NothingRed
+                            else nothingTokens.border,
+                            CircleShape,
+                          )
+                        isMetalGreen ->
+                          Modifier.border(
+                            1.dp,
+                            if (currentSong?.song?.liked == true) metalTokens.accent
+                            else metalTokens.border,
+                            CircleShape,
+                          )
+                        else -> Modifier
                       },
                     )
                     .clickable(onClick = playerConnection::toggleLike),
@@ -2503,7 +2623,11 @@ fun BottomSheetPlayer(
                     ),
                   contentDescription = null,
                   tint =
-                    if (isNothing && currentSong?.song?.liked == true) NothingRed else legacyFg,
+                    when {
+                      isNothing && currentSong?.song?.liked == true -> NothingRed
+                      isMetalGreen && currentSong?.song?.liked == true -> metalTokens.accent
+                      else -> legacyFg
+                    },
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2868,29 +2992,39 @@ fun BottomSheetPlayer(
           )
 
           if (sleepTimerEnabled || shouldShowCodecBox) {
-            val badgeShape = if (isNothing) CircleShape else RoundedCornerShape(4.dp)
+            val badgeShape =
+              if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(4.dp)
             Box(
               modifier =
                 Modifier.clip(badgeShape)
                   .background(
-                    if (isNothing) nothingTokens.surface1
-                    else TextBackgroundColor.copy(alpha = 0.08f),
+                    when {
+                      isNothing -> nothingTokens.surface1
+                      isMetalGreen -> metalTokens.surface1
+                      else -> TextBackgroundColor.copy(alpha = 0.08f)
+                    },
                   )
                   .border(
-                    width = if (isNothing) 1.dp else 0.5.dp,
+                    width = if (isNothing || isMetalGreen) 1.dp else 0.5.dp,
                     color =
-                      if (isNothing) {
-                        if (isCrossfading || mixCountdownActive) NothingRed.copy(alpha = 0.7f)
-                        else nothingTokens.border
-                      } else {
-                        TextBackgroundColor.copy(alpha = 0.12f)
+                      when {
+                        isNothing ->
+                          if (isCrossfading || mixCountdownActive) NothingRed.copy(alpha = 0.7f)
+                          else nothingTokens.border
+                        isMetalGreen ->
+                          if (isCrossfading || mixCountdownActive) {
+                            metalTokens.accent.copy(alpha = 0.75f)
+                          } else {
+                            metalTokens.border
+                          }
+                        else -> TextBackgroundColor.copy(alpha = 0.12f)
                       },
                     shape = badgeShape,
                   )
                   .clickable(enabled = sleepTimerEnabled) { showSleepTimerDialog = true }
                   .padding(
-                    horizontal = if (isNothing) 10.dp else 6.dp,
-                    vertical = if (isNothing) 3.dp else 2.dp,
+                    horizontal = if (isNothing || isMetalGreen) 10.dp else 6.dp,
+                    vertical = if (isNothing || isMetalGreen) 3.dp else 2.dp,
                   ),
             ) {
               val codecBoxState =
@@ -2918,8 +3052,11 @@ fun BottomSheetPlayer(
                       letterSpacing = 1.sp,
                     )
                 val codecTint =
-                  if (isNothing) nothingTokens.textPrimary
-                  else TextBackgroundColor.copy(alpha = 0.8f)
+                  when {
+                    isNothing -> nothingTokens.textPrimary
+                    isMetalGreen -> metalTokens.textPrimary
+                    else -> TextBackgroundColor.copy(alpha = 0.8f)
+                  }
                 when (state) {
                   0 -> {
                     Row(
@@ -2929,7 +3066,12 @@ fun BottomSheetPlayer(
                       Icon(
                         painter = painterResource(R.drawable.sleep_timer),
                         contentDescription = null,
-                        tint = if (isNothing) NothingRed else codecTint,
+                        tint =
+                          when {
+                            isNothing -> NothingRed
+                            isMetalGreen -> metalTokens.accent
+                            else -> codecTint
+                          },
                         modifier = Modifier.size(12.dp),
                       )
                       Text(
@@ -2967,7 +3109,12 @@ fun BottomSheetPlayer(
                           ),
                         contentDescription = if (isAutomixing) "Automixing" else "Crossfading",
                         tint =
-                          (if (isNothing) NothingRed else TextBackgroundColor).copy(alpha = alpha),
+                          (when {
+                              isNothing -> NothingRed
+                              isMetalGreen -> metalTokens.accent
+                              else -> TextBackgroundColor
+                            })
+                            .copy(alpha = alpha),
                         modifier = Modifier.size(12.dp),
                       )
                       Text(
@@ -2987,18 +3134,26 @@ fun BottomSheetPlayer(
                       verticalAlignment = Alignment.CenterVertically,
                       horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                      androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.size(10.dp),
-                        color = codecTint,
-                        strokeWidth = 1.5.dp,
-                      )
+                      if (isMetalGreen) {
+                        MetalGreenLoadingIndicator(
+                          size = 11.dp,
+                          strokeWidth = 1.6.dp,
+                          showCenterCore = false,
+                        )
+                      } else {
+                        androidx.compose.material3.CircularProgressIndicator(
+                          modifier = Modifier.size(10.dp),
+                          color = codecTint,
+                          strokeWidth = 1.5.dp,
+                        )
+                      }
                       Text(
                         text =
                           stringResource(R.string.loading).let {
                             if (isNothing) it.uppercase() else it
                           },
                         style = codecTextStyle,
-                        color = codecTint,
+                        color = if (isMetalGreen) metalTokens.accent else codecTint,
                         maxLines = 1,
                       )
                     }
@@ -3070,7 +3225,12 @@ fun BottomSheetPlayer(
           text = if (duration != C.TIME_UNSET) makeTimeString(duration) else "",
           style =
             if (isNothing) NothingTextStyles.monoTimer else MaterialTheme.typography.labelMedium,
-          color = if (isNothing) nothingTokens.textSecondary else TextBackgroundColor,
+          color =
+            when {
+              isNothing -> nothingTokens.textSecondary
+              isMetalGreen -> metalTokens.textSecondary
+              else -> TextBackgroundColor
+            },
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.End,
@@ -3103,8 +3263,7 @@ fun BottomSheetPlayer(
                 playerConnection.seekTo(
                   echo.music.iad1tya.playback.seekButtonTarget(
                     if (isCasting) castPosition
-                    else if (isLanRemote) lanRemotePosition
-                    else playerConnection.displayPosition,
+                    else if (isLanRemote) lanRemotePosition else playerConnection.displayPosition,
                     if (isCasting) castDuration
                     else if (isLanRemote) lanRemoteDuration else playerConnection.displayDuration,
                     offsetMs,
@@ -3123,8 +3282,7 @@ fun BottomSheetPlayer(
               onSeek = { offsetMs ->
                 val currentPosition =
                   if (isCasting) castPosition
-                  else if (isLanRemote) lanRemotePosition
-                  else playerConnection.displayPosition
+                  else if (isLanRemote) lanRemotePosition else playerConnection.displayPosition
                 val currentDuration =
                   if (isCasting) castDuration
                   else if (isLanRemote) lanRemoteDuration else playerConnection.displayDuration
@@ -3220,6 +3378,8 @@ fun BottomSheetPlayer(
               when {
                 isNothing && showSeekButtons -> 56.dp
                 isNothing -> 82.dp
+                isMetalGreen && showSeekButtons -> 58.dp
+                isMetalGreen -> 82.dp
                 showSeekButtons -> 58.dp
                 else -> 88.dp
               }
@@ -3227,14 +3387,26 @@ fun BottomSheetPlayer(
               when {
                 isNothing && showSeekButtons -> 50.dp
                 isNothing -> 64.dp
+                isMetalGreen && showSeekButtons -> 50.dp
+                isMetalGreen -> 64.dp
                 else -> mainButtonSize
               }
             val mainButtonSquircle =
-              if (isNothing) CircleShape
-              else RoundedCornerShape(if (showSeekButtons) 18.dp else 26.dp)
-            val seekButtonSquircle = if (isNothing) CircleShape else RoundedCornerShape(15.dp)
+              when {
+                isNothing -> CircleShape
+                isMetalGreen -> if (effectiveIsPlaying) RoundedCornerShape(24.dp) else CircleShape
+                else -> RoundedCornerShape(if (showSeekButtons) 18.dp else 26.dp)
+              }
+            val sideTransportShape =
+              if (isNothing || isMetalGreen) CircleShape else mainButtonSquircle
+            val seekButtonSquircle =
+              if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(15.dp)
             val nothingSideBorder =
-              if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+              when {
+                isNothing -> Modifier.border(1.dp, nothingTokens.border, CircleShape)
+                isMetalGreen -> Modifier.border(1.dp, metalTokens.border, CircleShape)
+                else -> Modifier
+              }
 
             Row(
               horizontalArrangement =
@@ -3250,7 +3422,7 @@ fun BottomSheetPlayer(
                   else playerConnection.seekToPrevious()
                 },
                 enabled = (canSkipPrevious || isLanRemote) && !isListenTogetherGuest,
-                shape = mainButtonSquircle,
+                shape = sideTransportShape,
                 interactionSource = backInteractionSource,
                 colors =
                   IconButtonDefaults.filledIconButtonColors(
@@ -3294,12 +3466,13 @@ fun BottomSheetPlayer(
                   )
                 }
               } else {
-                Spacer(modifier = Modifier.width(if (isNothing) 20.dp else 16.dp))
+                Spacer(modifier = Modifier.width(if (isNothing || isMetalGreen) 20.dp else 16.dp))
               }
 
               val cookieIndent by
                 animateFloatAsState(
-                  targetValue = if (effectiveIsPlaying && !isNothing) 0.08f else 0f,
+                  targetValue =
+                    if (effectiveIsPlaying && !isNothing && !isMetalGreen) 0.08f else 0f,
                   animationSpec = tween(durationMillis = 300, easing = LinearEasing),
                   label = "cookieIndent",
                 )
@@ -3337,7 +3510,7 @@ fun BottomSheetPlayer(
                   }
                 },
                 shape =
-                  if (!isNothing && wavyPlayPause && cookieIndent > 0f)
+                  if (!isNothing && !isMetalGreen && wavyPlayPause && cookieIndent > 0f)
                     WavyShape(9, cookieIndent, rotation)
                   else mainButtonSquircle,
                 interactionSource = playPauseInteractionSource,
@@ -3349,10 +3522,17 @@ fun BottomSheetPlayer(
                 modifier =
                   Modifier.size(mainButtonSize)
                     .then(
-                      if (isNothing && effectiveIsPlaying) {
-                        Modifier.border(2.dp, NothingRed, CircleShape).padding(3.dp)
-                      } else {
-                        Modifier
+                      when {
+                        isNothing && effectiveIsPlaying ->
+                          Modifier.border(2.dp, NothingRed, CircleShape).padding(3.dp)
+                        isMetalGreen && effectiveIsPlaying ->
+                          Modifier.border(
+                              1.5.dp,
+                              metalTokens.accent.copy(alpha = 0.55f),
+                              mainButtonSquircle,
+                            )
+                            .padding(3.dp)
+                        else -> Modifier
                       },
                     )
                     .graphicsLayer {
@@ -3410,13 +3590,13 @@ fun BottomSheetPlayer(
                   )
                 }
               } else {
-                Spacer(modifier = Modifier.width(if (isNothing) 20.dp else 16.dp))
+                Spacer(modifier = Modifier.width(if (isNothing || isMetalGreen) 20.dp else 16.dp))
               }
 
               FilledIconButton(
                 onClick = playerConnection::seekToNext,
                 enabled = (canSkipNext || isLanRemote) && !isListenTogetherGuest,
-                shape = mainButtonSquircle,
+                shape = sideTransportShape,
                 interactionSource = nextInteractionSource,
                 colors =
                   IconButtonDefaults.filledIconButtonColors(
@@ -3494,6 +3674,102 @@ fun BottomSheetPlayer(
                   onClick = playerConnection::seekToNext,
                   enabled = (canSkipNext || isLanRemote) && !isListenTogetherGuest,
                   size = 60.dp,
+                ) {
+                  Icon(
+                    painter = painterResource(R.drawable.skip_next),
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                  )
+                }
+              }
+            } else if (isMetalGreen) {
+              Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = PlayerHorizontalPadding),
+              ) {
+                FilledIconButton(
+                  onClick = playerConnection::seekToPrevious,
+                  enabled = (canSkipPrevious || isLanRemote) && !isListenTogetherGuest,
+                  shape = CircleShape,
+                  colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                      containerColor = metalTokens.surface1,
+                      contentColor = metalTokens.textPrimary,
+                    ),
+                  modifier = Modifier.size(60.dp).border(1.dp, metalTokens.border, CircleShape),
+                ) {
+                  Icon(
+                    painter = painterResource(R.drawable.skip_previous),
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                  )
+                }
+                Spacer(Modifier.width(20.dp))
+                val legacyPlayShape =
+                  if (effectiveIsPlaying) RoundedCornerShape(24.dp) else CircleShape
+                FilledIconButton(
+                  onClick = {
+                    if (isListenTogetherGuest) {
+                      playerConnection.toggleMute()
+                    } else if (isCasting) {
+                      if (castIsPlaying) castHandler?.pause() else castHandler?.play()
+                    } else if (!isLanRemote && playbackState == STATE_ENDED) {
+                      playerConnection.player.seekTo(0, 0)
+                      playerConnection.player.playWhenReady = true
+                    } else {
+                      playerConnection.togglePlayPause()
+                    }
+                  },
+                  shape = legacyPlayShape,
+                  colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                      containerColor = metalTokens.accent,
+                      contentColor = metalTokens.onAccent,
+                    ),
+                  modifier =
+                    Modifier.size(78.dp)
+                      .then(
+                        if (effectiveIsPlaying) {
+                          Modifier.border(
+                              1.5.dp,
+                              metalTokens.accent.copy(alpha = 0.55f),
+                              legacyPlayShape,
+                            )
+                            .padding(3.dp)
+                        } else {
+                          Modifier
+                        },
+                      ),
+                ) {
+                  Icon(
+                    painter =
+                      painterResource(
+                        if (isListenTogetherGuest) {
+                          if (isMuted) R.drawable.volume_off else R.drawable.volume_up
+                        } else if (!isLanRemote && playbackState == STATE_ENDED) {
+                          R.drawable.replay
+                        } else if (effectiveIsPlaying) {
+                          R.drawable.pause
+                        } else {
+                          R.drawable.play
+                        },
+                      ),
+                    contentDescription = null,
+                    modifier = Modifier.size(34.dp),
+                  )
+                }
+                Spacer(Modifier.width(20.dp))
+                FilledIconButton(
+                  onClick = playerConnection::seekToNext,
+                  enabled = (canSkipNext || isLanRemote) && !isListenTogetherGuest,
+                  shape = CircleShape,
+                  colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                      containerColor = metalTokens.surface1,
+                      contentColor = metalTokens.textPrimary,
+                    ),
+                  modifier = Modifier.size(60.dp).border(1.dp, metalTokens.border, CircleShape),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.skip_next),
@@ -4017,7 +4293,11 @@ fun InlineLyricsView(
   ) {
     when {
       lyrics == null -> {
-        ContainedLoadingIndicator()
+        if (MaterialTheme.isMetalGreenTheme) {
+          MetalGreenContainedLoadingIndicator()
+        } else {
+          ContainedLoadingIndicator()
+        }
       }
       lyrics == LyricsEntity.LYRICS_NOT_FOUND -> {
         Text(
@@ -4247,12 +4527,38 @@ fun PlayerTopPill(
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val selectedBgColor = if (isNothing) tokens.surface2 else Color.Transparent
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val pillContainerColor =
+    when {
+      isNothing -> tokens.surface1
+      isMetalGreen -> metalTokens.surface1
+      else -> Color.Transparent
+    }
+  val pillBorderColor =
+    when {
+      isNothing -> tokens.border
+      isMetalGreen -> metalTokens.border
+      else -> contentColor.copy(alpha = 0.28f)
+    }
+  val selectedBgColor =
+    when {
+      isNothing -> tokens.surface2
+      isMetalGreen -> metalTokens.surface2
+      else -> Color.Transparent
+    }
+  val effectiveContentColor =
+    when {
+      isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.textPrimary
+      else -> contentColor
+    }
   val unselectedContentColor =
-    if (isNothing) tokens.textSecondary else contentColor.copy(alpha = 0.65f)
+    when {
+      isNothing -> tokens.textSecondary
+      isMetalGreen -> metalTokens.textSecondary
+      else -> contentColor.copy(alpha = 0.65f)
+    }
 
   Surface(
     shape = CircleShape,
@@ -4344,6 +4650,8 @@ private fun PillTabItem(
   onClick: () -> Unit,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val backgroundModifier =
     if (isSelected) {
       Modifier.background(
@@ -4365,6 +4673,11 @@ private fun PillTabItem(
     if (isNothing && isSelected) {
       Box(
         modifier = Modifier.size(5.dp).clip(CircleShape).background(NothingRed),
+      )
+      Spacer(Modifier.width(5.dp))
+    } else if (isMetalGreen && isSelected) {
+      Box(
+        modifier = Modifier.size(5.dp).clip(CircleShape).background(metalTokens.accent),
       )
       Spacer(Modifier.width(5.dp))
     }
@@ -4424,22 +4737,39 @@ private fun BestPartPill(
   val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val pillContainerColor =
+    when {
+      isNothing -> tokens.surface1
+      isMetalGreen -> metalTokens.surface1
+      else -> Color.Transparent
+    }
+  val pillBorderColor =
+    when {
+      isNothing -> tokens.border
+      isMetalGreen -> metalTokens.border
+      else -> contentColor.copy(alpha = 0.28f)
+    }
+  val effectiveContentColor =
+    when {
+      isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.accent
+      else -> contentColor
+    }
 
   var bestPartMs by remember(songId) { mutableStateOf<Long?>(null) }
   LaunchedEffect(songId, durationMs, isLocal) {
     bestPartMs =
       runCatching {
-          BestParts.startMsFor(
-            context = context.applicationContext,
-            database = database,
-            songId = songId,
-            durationMs = durationMs,
-            isLocal = isLocal,
-          )
-        }
+        BestParts.startMsFor(
+          context = context.applicationContext,
+          database = database,
+          songId = songId,
+          durationMs = durationMs,
+          isLocal = isLocal,
+        )
+      }
         .getOrNull()
   }
 

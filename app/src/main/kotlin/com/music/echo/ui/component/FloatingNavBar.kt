@@ -36,7 +36,9 @@ import echo.music.iad1tya.ui.component.floatingtabbar.FloatingTabBarScrollConnec
 import echo.music.iad1tya.ui.player.FloatingMiniPlayer
 import echo.music.iad1tya.ui.screens.Screens
 import echo.music.iad1tya.ui.theme.NothingRed
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 /**
@@ -67,12 +69,15 @@ fun AppFloatingNavBar(
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val glassConfig = LocalGlassEffectConfig.current
-  val useGlass = !isNothing && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
+  val useGlass = !isNothing && !isMetalGreen && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
 
   val backgroundColor =
     when {
       isNothing -> tokens.surface1
+      isMetalGreen -> metalTokens.surface1
       useGlass -> Color.Transparent
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -90,6 +95,7 @@ fun AppFloatingNavBar(
   val selectedContentColor =
     when {
       isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.accent
       useGlass -> adaptiveTextColor
       pureBlack -> Color.White
       else -> MaterialTheme.colorScheme.primary
@@ -98,6 +104,7 @@ fun AppFloatingNavBar(
   val unselectedContentColor =
     when {
       isNothing -> tokens.textSecondary
+      isMetalGreen -> metalTokens.textSecondary
       useGlass -> adaptiveTextColor.copy(alpha = 0.65f)
       pureBlack -> Color.White.copy(alpha = 0.65f)
       else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -106,6 +113,7 @@ fun AppFloatingNavBar(
   val tabBarContentModifier =
     when {
       isNothing -> Modifier.border(1.dp, tokens.border, RoundedCornerShape(percent = 50))
+      isMetalGreen -> Modifier.border(1.dp, metalTokens.border, RoundedCornerShape(percent = 50))
       useGlass ->
         Modifier.liquidGlass(
           config = glassConfig,
@@ -125,6 +133,7 @@ fun AppFloatingNavBar(
   val accessoryContentColor =
     when {
       isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.textPrimary
       useGlass -> adaptiveTextColor
       pureBlack -> Color.White
       else -> MaterialTheme.colorScheme.onSurface
@@ -171,14 +180,14 @@ fun AppFloatingNavBar(
       FloatingTabBarDefaults.colors(
         backgroundColor = backgroundColor,
         accessoryBackgroundColor =
-          if (isNothing) {
-            if (tokens.isDark) tokens.canvas else tokens.surface1
-          } else {
-            backgroundColor
+          when {
+            isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+            isMetalGreen -> metalTokens.surface1
+            else -> backgroundColor
           },
       ),
     elevations =
-      if (isNothing) FloatingTabBarDefaults.elevations(0.dp, 0.dp)
+      if (isNothing || isMetalGreen) FloatingTabBarDefaults.elevations(0.dp, 0.dp)
       else FloatingTabBarDefaults.elevations(),
     // The tab content lambdas are captured once per contentKey, so anything they
     // close over (selection, colors, recognition callback/label) must be part of the
@@ -192,6 +201,7 @@ fun AppFloatingNavBar(
         onMusicRecognitionClick,
         musicRecognitionContentDescription,
         isNothing,
+        isMetalGreen,
       ),
   ) {
     tabScreens.forEach { screen ->
@@ -243,6 +253,8 @@ fun AppFloatingNavBar(
             )
             if (isNothing && isSelected) {
               Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(NothingRed))
+            } else if (isMetalGreen && isSelected) {
+              Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(metalTokens.accent))
             }
           }
         },
@@ -267,6 +279,8 @@ fun AppFloatingNavBar(
             )
             if (isNothing && isSelected) {
               Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(NothingRed))
+            } else if (isMetalGreen && isSelected) {
+              Box(modifier = Modifier.size(4.dp).clip(CircleShape).background(metalTokens.accent))
             }
           }
         },

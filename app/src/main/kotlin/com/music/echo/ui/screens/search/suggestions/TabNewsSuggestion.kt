@@ -81,11 +81,19 @@ fun SuggestionsTabContent(
     onRefresh = { viewModel.refresh(regionCode, force = true) },
     state = pullToRefreshState,
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
-        state = pullToRefreshState,
-        isRefreshing = isManualLoading,
-        modifier = Modifier.align(Alignment.TopCenter),
-      )
+      if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+        echo.music.iad1tya.ui.component.MetalGreenPullToRefreshIndicator(
+          state = pullToRefreshState,
+          isRefreshing = isManualLoading,
+          modifier = Modifier.align(Alignment.TopCenter),
+        )
+      } else {
+        PullToRefreshDefaults.LoadingIndicator(
+          state = pullToRefreshState,
+          isRefreshing = isManualLoading,
+          modifier = Modifier.align(Alignment.TopCenter),
+        )
+      }
     },
     modifier = Modifier.fillMaxSize(),
   ) {
@@ -103,7 +111,11 @@ fun SuggestionsTabContent(
             modifier = Modifier.fillMaxWidth().height(300.dp),
             contentAlignment = Alignment.Center,
           ) {
-            CircularWavyProgressIndicator()
+            if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+              echo.music.iad1tya.ui.component.MetalGreenLoadingIndicator(size = 42.dp)
+            } else {
+              CircularWavyProgressIndicator()
+            }
           }
         }
       }
@@ -363,7 +375,11 @@ fun TrendingAppleMusicSection(
                   contentScale = ContentScale.Crop,
                   loading = {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                      LoadingIndicator()
+                      if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+                        echo.music.iad1tya.ui.component.MetalGreenLoadingIndicator(size = 24.dp)
+                      } else {
+                        LoadingIndicator()
+                      }
                     }
                   },
                   modifier = Modifier.clip(RoundedCornerShape(12.dp)).size(52.dp),

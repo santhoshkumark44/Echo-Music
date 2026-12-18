@@ -29,7 +29,9 @@ import com.music.innertube.models.YTItem
 import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.resize
 
@@ -44,7 +46,9 @@ fun HomeShortcutTile(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val tileShape = RoundedCornerShape(if (isNothing) 16.dp else 8.dp)
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val tileShape = RoundedCornerShape(if (isNothing || isMetalGreen) 16.dp else 8.dp)
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -56,19 +60,27 @@ fun HomeShortcutTile(
           when {
             isNothing && isActive -> tokens.surface2
             isNothing -> tokens.surface1
+            isMetalGreen && isActive -> metalTokens.surface2
+            isMetalGreen -> metalTokens.surface1
             isActive -> MaterialTheme.colorScheme.secondaryContainer
             else -> Color.Transparent
           },
         )
         .then(
-          if (isNothing) {
-            Modifier.border(
-              1.dp,
-              if (isActive) tokens.textPrimary.copy(alpha = 0.55f) else tokens.border,
-              tileShape,
-            )
-          } else {
-            Modifier
+          when {
+            isNothing ->
+              Modifier.border(
+                1.dp,
+                if (isActive) tokens.textPrimary.copy(alpha = 0.55f) else tokens.border,
+                tileShape,
+              )
+            isMetalGreen ->
+              Modifier.border(
+                1.dp,
+                if (isActive) metalTokens.accent.copy(alpha = 0.65f) else metalTokens.border,
+                tileShape,
+              )
+            else -> Modifier
           },
         ),
   ) {
@@ -78,8 +90,14 @@ fun HomeShortcutTile(
       contentScale = ContentScale.Crop,
       modifier =
         Modifier.size(56.dp)
-          .clip(RoundedCornerShape(if (isNothing) 14.dp else 8.dp))
-          .background(if (isNothing) tokens.surface2 else MaterialTheme.colorScheme.surfaceVariant),
+          .clip(RoundedCornerShape(if (isNothing || isMetalGreen) 14.dp else 8.dp))
+          .background(
+            when {
+              isNothing -> tokens.surface2
+              isMetalGreen -> metalTokens.surface2
+              else -> MaterialTheme.colorScheme.surfaceVariant
+            },
+          ),
     )
     Text(
       text = item.title,
@@ -90,6 +108,8 @@ fun HomeShortcutTile(
       color =
         when {
           isNothing -> tokens.textPrimary
+          isMetalGreen && isActive -> metalTokens.accent
+          isMetalGreen -> metalTokens.textPrimary
           isActive -> MaterialTheme.colorScheme.onSecondaryContainer
           else -> MaterialTheme.colorScheme.onSurface
         },
@@ -110,6 +130,13 @@ fun HomeShortcutTile(
               rows = 4,
               dotSize = 2.5.dp,
               dotSpacing = 1.5.dp,
+            )
+          } else if (isMetalGreen) {
+            MetalGreenEqualizer(
+              modifier = Modifier.height(16.dp),
+              bars = 3,
+              barWidth = 3.dp,
+              barColor = metalTokens.accent,
             )
           } else {
             Icon(

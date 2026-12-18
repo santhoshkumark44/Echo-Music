@@ -96,7 +96,9 @@ import echo.music.iad1tya.listentogether.RoomRole
 import echo.music.iad1tya.spotify.Spotify
 import echo.music.iad1tya.ui.component.NothingArtworkFrame
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.ui.utils.ytimgFallbackUrl
@@ -284,11 +286,17 @@ fun Thumbnail(
     )
   val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
   val isNothing = MaterialTheme.isNothingTheme
-  val playerBackground = if (isNothing) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val playerBackground =
+    if (isNothing || isMetalGreen) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
   val thumbnailCornerRadius by rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 3f)
 
   val textBackgroundColor =
-    if (isNothing) MaterialTheme.nothing.textPrimary else getTextColor(playerBackground)
+    when {
+      isNothing -> MaterialTheme.nothing.textPrimary
+      isMetalGreen -> MaterialTheme.metalGreen.textPrimary
+      else -> getTextColor(playerBackground)
+    }
 
   val thumbnailLazyGridState = rememberLazyGridState()
 
@@ -650,6 +658,8 @@ private fun ThumbnailItem(
     contentAlignment = Alignment.Center,
   ) {
     val isNothing = MaterialTheme.isNothingTheme
+    val isMetalGreen = MaterialTheme.isMetalGreenTheme
+    val metalTokens = MaterialTheme.metalGreen
     val artworkContent: @Composable () -> Unit = {
       if (hidePlayerThumbnail) {
         HiddenThumbnailPlaceholder(textBackgroundColor = textBackgroundColor)
@@ -675,6 +685,7 @@ private fun ThumbnailItem(
 
       if (
         !isNothing &&
+          !isMetalGreen &&
           !isEpisode &&
           canvasThumbnailAnimation &&
           item.mediaId == currentMediaId &&
@@ -877,15 +888,26 @@ private fun ThumbnailItem(
         }
       }
     } else {
+      val artShape =
+        when {
+          rotatingThumbnail -> MaterialShapes.Clover8Leaf.toShape()
+          isMetalGreen -> RoundedCornerShape(22.dp)
+          else -> RoundedCornerShape(dimensions.cornerRadius)
+        }
       Box(
         modifier =
           Modifier.size(dimensions.thumbnailSize)
             .graphicsLayer { rotationZ = rotation }
-            .clip(
-              if (rotatingThumbnail) {
-                MaterialShapes.Clover8Leaf.toShape()
+            .clip(artShape)
+            .then(
+              if (isMetalGreen) {
+                Modifier.border(
+                  1.dp,
+                  metalTokens.borderHighlight.copy(alpha = 0.75f),
+                  artShape,
+                )
               } else {
-                RoundedCornerShape(dimensions.cornerRadius)
+                Modifier
               },
             )
             .graphicsLayer { rotationZ = -rotation },
@@ -900,17 +922,30 @@ private fun ThumbnailItem(
 private fun HiddenThumbnailPlaceholder(textBackgroundColor: Color, modifier: Modifier = Modifier) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Box(
     modifier =
       modifier
         .fillMaxSize()
-        .background(if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceVariant),
+        .background(
+          when {
+            isNothing -> tokens.surface1
+            isMetalGreen -> metalTokens.surface1
+            else -> MaterialTheme.colorScheme.surfaceVariant
+          },
+        ),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       painter = painterResource(R.drawable.ic_launcher_nobg),
       contentDescription = stringResource(R.string.hide_player_thumbnail),
-      tint = if (isNothing) tokens.textMuted else textBackgroundColor.copy(alpha = 0.7f),
+      tint =
+        when {
+          isNothing -> tokens.textMuted
+          isMetalGreen -> metalTokens.accent.copy(alpha = 0.55f)
+          else -> textBackgroundColor.copy(alpha = 0.7f)
+        },
       modifier = Modifier.size(120.dp),
     )
   }
@@ -924,11 +959,19 @@ private fun ThumbnailImage(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Box(
     modifier =
       modifier
         .fillMaxSize()
-        .background(if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceVariant),
+        .background(
+          when {
+            isNothing -> tokens.surface1
+            isMetalGreen -> metalTokens.surface1
+            else -> MaterialTheme.colorScheme.surfaceVariant
+          },
+        ),
   ) {
     var currentUrl by remember(artworkUri) { mutableStateOf(artworkUri) }
     AsyncImage(

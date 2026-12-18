@@ -36,6 +36,7 @@ fun echomusicTheme(
   pureBlack: Boolean = false,
   isMonochrome: Boolean = false,
   isNothingTheme: Boolean = false,
+  isMetalGreenTheme: Boolean = false,
   themeColor: Color = DefaultThemeColor,
   content: @Composable () -> Unit,
 ) {
@@ -68,12 +69,15 @@ fun echomusicTheme(
 
   val useSystemDynamicColor =
     !isNothingTheme &&
+      !isMetalGreenTheme &&
       !isMonochrome &&
       (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
   val baseColorScheme =
     if (isNothingTheme) {
       remember(darkTheme) { nothingColorScheme(darkTheme) }
+    } else if (isMetalGreenTheme) {
+      remember { metalGreenColorScheme() }
     } else if (isMonochrome) {
       val dynamicMono =
         rememberDynamicColorScheme(
@@ -95,8 +99,15 @@ fun echomusicTheme(
     }
 
   val colorScheme =
-    remember(baseColorScheme, pureBlack, darkTheme, isMonochrome, isNothingTheme) {
-      if (!isNothingTheme && darkTheme && pureBlack) {
+    remember(
+      baseColorScheme,
+      pureBlack,
+      darkTheme,
+      isMonochrome,
+      isNothingTheme,
+      isMetalGreenTheme,
+    ) {
+      if (!isNothingTheme && !isMetalGreenTheme && darkTheme && pureBlack) {
         baseColorScheme.pureBlack(true)
       } else {
         baseColorScheme
@@ -125,6 +136,8 @@ fun echomusicTheme(
   CompositionLocalProvider(
     LocalIsNothingTheme provides isNothingTheme,
     LocalNothingTokens provides nothingTokens,
+    LocalIsMetalGreenTheme provides isMetalGreenTheme,
+    LocalMetalGreenTokens provides MetalGreenDarkTokens,
   ) {
     MaterialTheme(
       colorScheme = colorScheme,

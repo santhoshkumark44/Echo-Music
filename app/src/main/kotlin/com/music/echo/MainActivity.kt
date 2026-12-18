@@ -149,6 +149,7 @@ import echo.music.iad1tya.constants.DisableScreenshotKey
 import echo.music.iad1tya.constants.EnableHighRefreshRateKey
 import echo.music.iad1tya.constants.FloatingToolbarBottomPadding
 import echo.music.iad1tya.constants.FloatingToolbarHorizontalPadding
+import echo.music.iad1tya.constants.IsMetalGreenThemeKey
 import echo.music.iad1tya.constants.IsMonochromeThemeKey
 import echo.music.iad1tya.constants.LastAiRecommendationUpdateDayKey
 import echo.music.iad1tya.constants.LiquidGlassBlurRadiusKey
@@ -217,11 +218,14 @@ import echo.music.iad1tya.ui.screens.settings.NavigationTab
 import echo.music.iad1tya.ui.screens.settings.RingtoneViewModel
 import echo.music.iad1tya.ui.theme.ColorSaver
 import echo.music.iad1tya.ui.theme.DefaultThemeColor
+import echo.music.iad1tya.ui.theme.MetalGreenAccent
+import echo.music.iad1tya.ui.theme.MetalGreenAccentSoft
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
 import echo.music.iad1tya.ui.theme.echomusicTheme
 import echo.music.iad1tya.ui.theme.extractThemeColor
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.appBarScrollBehavior
 import echo.music.iad1tya.ui.utils.resetHeightOffset
@@ -704,15 +708,17 @@ class MainActivity : ComponentActivity() {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
       }
 
-    LaunchedEffect(useDarkTheme) { setSystemBarAppearance(useDarkTheme) }
-
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
+    val isMetalGreenTheme by rememberPreference(IsMetalGreenThemeKey, defaultValue = false)
+    val effectiveDarkTheme = useDarkTheme || isMetalGreenTheme
     val pureBlack =
-      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
-        (pureBlackEnabled || isNothingTheme) && useDarkTheme
+      remember(pureBlackEnabled, effectiveDarkTheme, isNothingTheme, isMetalGreenTheme) {
+        (pureBlackEnabled || isNothingTheme) && !isMetalGreenTheme && effectiveDarkTheme
       }
     val isMonochrome by rememberPreference(IsMonochromeThemeKey, defaultValue = false)
+
+    LaunchedEffect(effectiveDarkTheme) { setSystemBarAppearance(effectiveDarkTheme) }
 
     val (selectedThemeColorInt) =
       rememberPreference(SelectedThemeColorKey, defaultValue = DefaultThemeColor.toArgb())
@@ -727,10 +733,12 @@ class MainActivity : ComponentActivity() {
       isEffectivelyPlaying,
       selectedThemeColor,
       isNothingTheme,
+      isMetalGreenTheme,
     ) {
       val connection = playerConnection
       if (
         isNothingTheme ||
+          isMetalGreenTheme ||
           !enableAlbumArtThemeRecoloring ||
           !isEffectivelyPlaying ||
           connection == null
@@ -771,10 +779,11 @@ class MainActivity : ComponentActivity() {
     }
 
     echomusicTheme(
-      darkTheme = useDarkTheme,
+      darkTheme = effectiveDarkTheme,
       pureBlack = pureBlack,
       isMonochrome = isMonochrome,
       isNothingTheme = isNothingTheme,
+      isMetalGreenTheme = isMetalGreenTheme,
       themeColor = themeColor,
     ) {
       val hapticHelper = rememberHapticHelper()
@@ -802,12 +811,14 @@ class MainActivity : ComponentActivity() {
         }
       }
       val nothingTokens = MaterialTheme.nothing
+      val metalGreenTokens = MaterialTheme.metalGreen
       BoxWithConstraints(
         modifier =
           Modifier.fillMaxSize()
             .background(
               when {
                 isNothingTheme -> nothingTokens.canvas
+                isMetalGreenTheme -> metalGreenTokens.canvas
                 pureBlack -> Color.Black
                 else -> MaterialTheme.colorScheme.surface
               },
@@ -1231,6 +1242,7 @@ class MainActivity : ComponentActivity() {
         val baseBg =
           when {
             isNothingTheme -> nothingTokens.canvas
+            isMetalGreenTheme -> metalGreenTokens.canvas
             pureBlack -> Color.Black
             else -> MaterialTheme.colorScheme.surfaceContainer
           }
@@ -1264,6 +1276,7 @@ class MainActivity : ComponentActivity() {
         val glassEffectConfig =
           remember(
             isNothingTheme,
+            isMetalGreenTheme,
             liquidGlassGlobalEnabled,
             useFloatingNavBar,
             liquidGlassVibrancy,
@@ -1279,7 +1292,7 @@ class MainActivity : ComponentActivity() {
             liquidGlassMiniPlayerEnabled,
             liquidGlassNavBarEnabled,
           ) {
-            if (isNothingTheme) {
+            if (isNothingTheme || isMetalGreenTheme) {
               GlassEffectConfig(
                 globalEnabled = false,
                 playerEnabled = false,
@@ -1357,6 +1370,7 @@ class MainActivity : ComponentActivity() {
           LocalContentColor provides
             when {
               isNothingTheme -> nothingTokens.textPrimary
+              isMetalGreenTheme -> metalGreenTokens.textPrimary
               pureBlack -> Color.White
               else -> contentColorFor(MaterialTheme.colorScheme.surface)
             },
@@ -1392,6 +1406,26 @@ class MainActivity : ComponentActivity() {
                             text = currentTitle.uppercase(),
                             style = NothingTextStyles.screenTitle,
                             color = nothingTokens.textPrimary,
+                          )
+                        }
+                      } else if (isMetalGreenTheme) {
+                        Row(
+                          verticalAlignment = Alignment.CenterVertically,
+                          horizontalArrangement =
+                            androidx.compose.foundation.layout.Arrangement.spacedBy(9.dp),
+                        ) {
+                          Box(
+                            modifier =
+                              Modifier.size(8.dp).clip(CircleShape).background(MetalGreenAccent),
+                          )
+                          Text(
+                            text = currentTitle,
+                            style =
+                              MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 24.sp,
+                              ),
+                            color = metalGreenTokens.textPrimary,
                           )
                         }
                       } else {
@@ -1469,6 +1503,30 @@ class MainActivity : ComponentActivity() {
                                     shape = CircleShape,
                                   ),
                             )
+                          } else if (isMetalGreenTheme) {
+                            Box(
+                              modifier =
+                                Modifier.fillMaxSize()
+                                  .rotate(profileRingAngle)
+                                  .border(
+                                    width = 2.dp,
+                                    brush =
+                                      Brush.sweepGradient(
+                                        listOf(
+                                          MetalGreenAccent.copy(alpha = profileRingAlpha),
+                                          MetalGreenAccentSoft.copy(
+                                            alpha = profileRingAlpha * 0.75f,
+                                          ),
+                                          metalGreenTokens.borderHighlight,
+                                          MetalGreenAccentSoft.copy(
+                                            alpha = profileRingAlpha * 0.85f,
+                                          ),
+                                          MetalGreenAccent.copy(alpha = profileRingAlpha),
+                                        ),
+                                      ),
+                                    shape = CircleShape,
+                                  ),
+                            )
                           } else {
                             // Light Red Story / Wrapped Ring with slight gentle animation
                             Box(
@@ -1512,11 +1570,17 @@ class MainActivity : ComponentActivity() {
                     colors =
                       TopAppBarDefaults.topAppBarColors(
                         containerColor =
-                          if (isNothingTheme) nothingTokens.canvas
-                          else MaterialTheme.colorScheme.surface,
+                          when {
+                            isNothingTheme -> nothingTokens.canvas
+                            isMetalGreenTheme -> metalGreenTokens.canvas
+                            else -> MaterialTheme.colorScheme.surface
+                          },
                         scrolledContainerColor =
-                          if (isNothingTheme) nothingTokens.canvas
-                          else MaterialTheme.colorScheme.surfaceContainer,
+                          when {
+                            isNothingTheme -> nothingTokens.canvas
+                            isMetalGreenTheme -> metalGreenTokens.surface1
+                            else -> MaterialTheme.colorScheme.surfaceContainer
+                          },
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -19,7 +19,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.theme.NothingRed
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -32,12 +34,13 @@ fun HeartBurstIcon(
   unlikedColor: Color = LocalContentColor.current,
 ) {
   val effectiveLikedColor =
-    if (
-      androidx.compose.material3.MaterialTheme.isNothingTheme && likedColor == Color(0xFFFF4081)
-    ) {
-      NothingRed
-    } else {
-      likedColor
+    when {
+      androidx.compose.material3.MaterialTheme.isNothingTheme && likedColor == Color(0xFFFF4081) ->
+        NothingRed
+      androidx.compose.material3.MaterialTheme.isMetalGreenTheme &&
+        likedColor == Color(0xFFFF4081) ->
+        androidx.compose.material3.MaterialTheme.metalGreen.accent
+      else -> likedColor
     }
   val burstAnim = remember { Animatable(0f) }
   var wasLiked by remember { mutableStateOf(isLiked) }

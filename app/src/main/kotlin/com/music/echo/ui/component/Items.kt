@@ -109,7 +109,9 @@ import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.playback.queues.LocalAlbumRadio
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.utils.joinByBullet
@@ -153,8 +155,10 @@ inline fun ListItem(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val effectiveShape =
-    if (isNothing && shape == RectangleShape) RoundedCornerShape(14.dp) else shape
+    if ((isNothing || isMetalGreen) && shape == RectangleShape) RoundedCornerShape(14.dp) else shape
   Row(
     verticalAlignment = Alignment.CenterVertically,
     modifier =
@@ -163,29 +167,41 @@ inline fun ListItem(
         .clip(effectiveShape)
         .background(
           color =
-            if (isNothing) {
-              when {
-                isActive || (isSelected == true && drawHighlight) -> nothingTokens.surface2
-                else -> color
-              }
-            } else {
-              when {
-                isActive -> MaterialTheme.colorScheme.secondaryContainer
-                isSelected == true && drawHighlight ->
-                  MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                else -> color
-              }
+            when {
+              isNothing ->
+                when {
+                  isActive || (isSelected == true && drawHighlight) -> nothingTokens.surface2
+                  else -> color
+                }
+              isMetalGreen ->
+                when {
+                  isActive || (isSelected == true && drawHighlight) -> metalTokens.surface2
+                  else -> color
+                }
+              else ->
+                when {
+                  isActive -> MaterialTheme.colorScheme.secondaryContainer
+                  isSelected == true && drawHighlight ->
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                  else -> color
+                }
             },
         )
         .then(
-          if (isNothing && (isActive || (isSelected == true && drawHighlight))) {
-            Modifier.border(
-              1.dp,
-              if (isSelected == true) NothingRed else nothingTokens.border,
-              effectiveShape,
-            )
-          } else {
-            Modifier
+          when {
+            isNothing && (isActive || (isSelected == true && drawHighlight)) ->
+              Modifier.border(
+                1.dp,
+                if (isSelected == true) NothingRed else nothingTokens.border,
+                effectiveShape,
+              )
+            isMetalGreen && (isActive || (isSelected == true && drawHighlight)) ->
+              Modifier.border(
+                1.dp,
+                if (isSelected == true) metalTokens.accent else metalTokens.borderHighlight,
+                effectiveShape,
+              )
+            else -> Modifier
           },
         )
         .then(modifier)
@@ -1790,8 +1806,11 @@ fun SwipeToSongBox(
         Modifier.offset { IntOffset(offset.floatValue.roundToInt(), 0) }
           .fillMaxWidth()
           .background(
-            if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.canvas
-            else MaterialTheme.colorScheme.surface,
+            when {
+              MaterialTheme.isNothingTheme -> MaterialTheme.nothing.canvas
+              MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.canvas
+              else -> MaterialTheme.colorScheme.surface
+            },
           ),
       content = content,
     )
@@ -1818,7 +1837,12 @@ object Icon {
     Icon(
       painter = painterResource(R.drawable.favorite),
       contentDescription = null,
-      tint = if (MaterialTheme.isNothingTheme) NothingRed else MaterialTheme.colorScheme.error,
+      tint =
+        when {
+          MaterialTheme.isNothingTheme -> NothingRed
+          MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.accent
+          else -> MaterialTheme.colorScheme.error
+        },
       modifier = Modifier.size(18.dp).padding(end = 2.dp),
     )
   }

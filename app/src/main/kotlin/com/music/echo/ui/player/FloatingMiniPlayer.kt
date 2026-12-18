@@ -61,9 +61,12 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.SwipeSensitivityKey
 import echo.music.iad1tya.constants.SwipeThumbnailKey
 import echo.music.iad1tya.extensions.togglePlayPause
+import echo.music.iad1tya.ui.component.MetalGreenCircularProgressArtwork
 import echo.music.iad1tya.ui.component.NothingCircularProgressArtwork
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.abs
@@ -249,7 +252,9 @@ fun FloatingMiniPlayer(
     ) {
       val isNothing = MaterialTheme.isNothingTheme
       val tokens = MaterialTheme.nothing
-      if (isNothing && !isInline) {
+      val isMetalGreen = MaterialTheme.isMetalGreenTheme
+      val metalTokens = MaterialTheme.metalGreen
+      if ((isNothing || isMetalGreen) && !isInline) {
         var polledProgress by remember(mediaMetadata?.id) { mutableFloatStateOf(0f) }
         LaunchedEffect(progress, isPlaying, mediaMetadata?.id) {
           if (progress != null) return@LaunchedEffect
@@ -261,12 +266,21 @@ fun FloatingMiniPlayer(
           }
         }
         val ringProgress = (progress ?: polledProgress).coerceIn(0f, 1f)
-        NothingCircularProgressArtwork(
-          progress = ringProgress,
-          thumbnailUrl = resolvedArtwork,
-          outerSize = 48.dp,
-          artworkSize = 36.dp,
-        )
+        if (isMetalGreen) {
+          MetalGreenCircularProgressArtwork(
+            progress = ringProgress,
+            thumbnailUrl = resolvedArtwork,
+            outerSize = 48.dp,
+            artworkSize = 36.dp,
+          )
+        } else {
+          NothingCircularProgressArtwork(
+            progress = ringProgress,
+            thumbnailUrl = resolvedArtwork,
+            outerSize = 48.dp,
+            artworkSize = 36.dp,
+          )
+        }
       } else {
         AsyncImage(
           model = resolvedArtwork,
@@ -277,12 +291,18 @@ fun FloatingMiniPlayer(
           contentScale = ContentScale.Crop,
           modifier =
             Modifier.size(artSize)
-              .clip(if (isNothing) CircleShape else RoundedCornerShape(artCornerRadius))
+              .clip(
+                if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(artCornerRadius),
+              )
               .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
         )
       }
 
-      Spacer(Modifier.width(if (isInline) 8.dp else if (isNothing) 14.dp else 12.dp))
+      Spacer(
+        Modifier.width(
+          if (isInline) 8.dp else if (isNothing || isMetalGreen) 14.dp else 12.dp,
+        ),
+      )
 
       if (isInline) {
         Text(
@@ -361,6 +381,50 @@ fun FloatingMiniPlayer(
             painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
             contentDescription = null,
             tint = tokens.canvas,
+            modifier = Modifier.size(if (isInline) 18.dp else 22.dp),
+          )
+        }
+        if (!isInline) {
+          Spacer(Modifier.width(6.dp))
+          IconButton(
+            onClick = { playerConnection.seekToNext() },
+            modifier = Modifier.size(32.dp),
+          ) {
+            Icon(
+              painter = painterResource(R.drawable.skip_next),
+              contentDescription = null,
+              tint = effectiveContentColor,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+        }
+      } else if (isMetalGreen) {
+        if (!isInline) {
+          IconButton(
+            onClick = { playerConnection.seekToPrevious() },
+            modifier = Modifier.size(32.dp),
+          ) {
+            Icon(
+              painter = painterResource(R.drawable.skip_previous),
+              contentDescription = null,
+              tint = effectiveContentColor,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+          Spacer(Modifier.width(6.dp))
+        }
+        Box(
+          contentAlignment = Alignment.Center,
+          modifier =
+            Modifier.size(if (isInline) controlSize else 44.dp)
+              .clip(CircleShape)
+              .background(metalTokens.accent)
+              .clickable { playerConnection.togglePlayPause() },
+        ) {
+          Icon(
+            painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
+            contentDescription = null,
+            tint = metalTokens.onAccent,
             modifier = Modifier.size(if (isInline) 18.dp else 22.dp),
           )
         }

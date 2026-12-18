@@ -43,7 +43,9 @@ import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.ui.component.shimmer.ShimmerHost
 import echo.music.iad1tya.ui.component.shimmer.TextPlaceholder
 import echo.music.iad1tya.ui.theme.NothingFonts
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -163,9 +165,14 @@ fun PlayerSyncedLyricsView(
         Text(
           text = lineText,
           color =
-            if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textPrimary else Color.White,
+            when {
+              MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textPrimary
+              MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.accent
+              else -> Color.White
+            },
           fontFamily = if (MaterialTheme.isNothingTheme) NothingFonts.Sans else null,
-          fontSize = 18.sp,
+          fontSize = if (MaterialTheme.isMetalGreenTheme) 21.sp else 18.sp,
+          letterSpacing = if (MaterialTheme.isMetalGreenTheme) (-0.3).sp else 0.sp,
           fontWeight = FontWeight.Bold,
           textAlign = TextAlign.Left,
           modifier = Modifier.fillMaxWidth(),

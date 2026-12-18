@@ -49,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import echo.music.iad1tya.R
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import kotlinx.coroutines.delay
 
@@ -65,23 +67,40 @@ fun DefaultDialog(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Dialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
     Surface(
       modifier = Modifier.padding(24.dp),
-      shape = if (isNothing) RoundedCornerShape(24.dp) else AlertDialogDefaults.shape,
-      color = if (isNothing) tokens.surface1 else AlertDialogDefaults.containerColor,
-      border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
-      tonalElevation = if (isNothing) 0.dp else AlertDialogDefaults.TonalElevation,
+      shape =
+        if (isNothing || isMetalGreen) RoundedCornerShape(24.dp) else AlertDialogDefaults.shape,
+      color =
+        when {
+          isNothing -> tokens.surface1
+          isMetalGreen -> metalTokens.surface1
+          else -> AlertDialogDefaults.containerColor
+        },
+      border =
+        when {
+          isNothing -> BorderStroke(1.dp, tokens.border)
+          isMetalGreen -> BorderStroke(1.dp, metalTokens.border)
+          else -> null
+        },
+      tonalElevation = if (isNothing || isMetalGreen) 0.dp else AlertDialogDefaults.TonalElevation,
       shadowElevation = 0.dp,
     ) {
       Column(horizontalAlignment = horizontalAlignment, modifier = modifier.padding(24.dp)) {
         if (icon != null) {
           CompositionLocalProvider(
             LocalContentColor provides
-              if (isNothing) tokens.textPrimary else AlertDialogDefaults.iconContentColor,
+              when {
+                isNothing -> tokens.textPrimary
+                isMetalGreen -> metalTokens.accent
+                else -> AlertDialogDefaults.iconContentColor
+              },
           ) {
             Box(Modifier.align(Alignment.CenterHorizontally)) { icon() }
           }
@@ -91,7 +110,11 @@ fun DefaultDialog(
         if (title != null) {
           CompositionLocalProvider(
             LocalContentColor provides
-              if (isNothing) tokens.textPrimary else AlertDialogDefaults.titleContentColor,
+              when {
+                isNothing -> tokens.textPrimary
+                isMetalGreen -> metalTokens.textPrimary
+                else -> AlertDialogDefaults.titleContentColor
+              },
           ) {
             ProvideTextStyle(
               if (isNothing) MaterialTheme.typography.headlineSmall
@@ -116,7 +139,11 @@ fun DefaultDialog(
           FlowRow(modifier = Modifier.align(Alignment.End)) {
             CompositionLocalProvider(
               LocalContentColor provides
-                if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.primary,
+                when {
+                  isNothing -> tokens.textPrimary
+                  isMetalGreen -> metalTokens.accent
+                  else -> MaterialTheme.colorScheme.primary
+                },
             ) {
               ProvideTextStyle(value = MaterialTheme.typography.labelLarge) { buttons() }
             }
@@ -185,16 +212,29 @@ fun ListDialog(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Dialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
     Surface(
       modifier = Modifier.padding(24.dp),
-      shape = if (isNothing) RoundedCornerShape(24.dp) else AlertDialogDefaults.shape,
-      color = if (isNothing) tokens.surface1 else color,
-      border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
-      tonalElevation = if (isNothing) 0.dp else AlertDialogDefaults.TonalElevation,
+      shape =
+        if (isNothing || isMetalGreen) RoundedCornerShape(24.dp) else AlertDialogDefaults.shape,
+      color =
+        when {
+          isNothing -> tokens.surface1
+          isMetalGreen -> metalTokens.surface1
+          else -> color
+        },
+      border =
+        when {
+          isNothing -> BorderStroke(1.dp, tokens.border)
+          isMetalGreen -> BorderStroke(1.dp, metalTokens.border)
+          else -> null
+        },
+      tonalElevation = if (isNothing || isMetalGreen) 0.dp else AlertDialogDefaults.TonalElevation,
       shadowElevation = 0.dp,
     ) {
       Column(

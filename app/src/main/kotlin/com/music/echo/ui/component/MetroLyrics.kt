@@ -59,7 +59,9 @@ import echo.music.iad1tya.constants.LyricsRomanizeAsMainKey
 import echo.music.iad1tya.lyrics.LyricsEntry
 import echo.music.iad1tya.ui.screens.settings.LyricsPosition
 import echo.music.iad1tya.ui.theme.NothingFonts
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberPreference
 import kotlin.math.PI
@@ -143,6 +145,8 @@ fun MetroLyricsLine(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, false)
 
   val romanizedTextState by entry.romanizedTextFlow.collectAsState()
@@ -219,6 +223,7 @@ fun MetroLyricsLine(
         when {
           isNothing && isSynced && isActive -> 1.03f
           isNothing && isSynced -> 0.96f
+          isMetalGreen && isSynced && isActive -> 1.03f
           isActive || !isSynced -> 1f
           else -> 0.98f
         },
@@ -281,23 +286,32 @@ fun MetroLyricsLine(
       .combinedClickable(enabled = true, onClick = onClick, onLongClick = onLongClick)
       .background(
         if (isSelected && isSelectionModeActive) {
-          if (isNothing) nothingTokens.surface2
-          else MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+          when {
+            isNothing -> nothingTokens.surface2
+            isMetalGreen -> metalTokens.accent.copy(alpha = 0.16f)
+            else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+          }
         } else {
           Color.Transparent
         },
       )
       .then(
-        if (isNothing && isSelected && isSelectionModeActive) {
-          Modifier.border(1.dp, nothingTokens.border, RoundedCornerShape(10.dp))
-        } else {
-          Modifier
+        when {
+          isNothing && isSelected && isSelectionModeActive ->
+            Modifier.border(1.dp, nothingTokens.border, RoundedCornerShape(10.dp))
+          isMetalGreen && isSelected && isSelectionModeActive ->
+            Modifier.border(1.dp, metalTokens.accent.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+          else -> Modifier
         },
       )
       .padding(horizontal = 24.dp, vertical = (9 * lyricsLineSpacing).dp)
 
   val effectiveTextSize =
-    if (isSynced) lyricsTextSize else (lyricsTextSize * 0.88f).coerceAtLeast(24f)
+    if (isSynced) lyricsTextSize
+    else
+      (lyricsTextSize * (if (isMetalGreen) 0.9f else 0.88f)).coerceAtLeast(
+        if (isMetalGreen) 32f else 24f,
+      )
 
   val lyricStyle =
     TextStyle(
@@ -306,7 +320,7 @@ fun MetroLyricsLine(
       fontWeight = FontWeight.ExtraBold,
       fontStyle = if (entry.isBackground) FontStyle.Italic else FontStyle.Normal,
       lineHeight = (effectiveTextSize * lyricsLineSpacing).sp,
-      letterSpacing = 0.sp,
+      letterSpacing = if (isMetalGreen) (-0.6).sp else 0.sp,
       textAlign = agentTextAlign,
       platformStyle = PlatformTextStyle(includeFontPadding = false),
       lineHeightStyle =
@@ -358,14 +372,23 @@ fun MetroLyricsLine(
       }
 
     val baseLineColor =
-      if (isNothing) {
-        if (!isSynced || isActive || (isSelectionModeActive && isSelected)) {
-          nothingTokens.textPrimary
-        } else {
-          nothingTokens.textMuted
-        }
-      } else {
-        expressiveAccent.copy(alpha = if (entry.isBackground) focusedAlpha else animatedAlpha)
+      when {
+        isNothing ->
+          if (!isSynced || isActive || (isSelectionModeActive && isSelected)) {
+            nothingTokens.textPrimary
+          } else {
+            nothingTokens.textMuted
+          }
+        isMetalGreen ->
+          if (!isSynced || isActive || (isSelectionModeActive && isSelected)) {
+            metalTokens.textPrimary
+          } else {
+            metalTokens.textSecondary.copy(
+              alpha = if (entry.isBackground) focusedAlpha else animatedAlpha,
+            )
+          }
+        else ->
+          expressiveAccent.copy(alpha = if (entry.isBackground) focusedAlpha else animatedAlpha)
       }
 
     if (
@@ -383,11 +406,20 @@ fun MetroLyricsLine(
         lyricStyle = lyricStyle,
         lineColor =
           if (isActive && !entry.isBackground) {
-            if (isNothing) nothingTokens.textPrimary else expressiveAccent.copy(alpha = 1f)
+            when {
+              isNothing -> nothingTokens.textPrimary
+              isMetalGreen -> metalTokens.textPrimary
+              else -> expressiveAccent.copy(alpha = 1f)
+            }
           } else {
             baseLineColor
           },
-        expressiveAccent = if (isNothing) nothingTokens.textPrimary else expressiveAccent,
+        expressiveAccent =
+          when {
+            isNothing -> nothingTokens.textPrimary
+            isMetalGreen -> metalTokens.accent
+            else -> expressiveAccent
+          },
         isBackground = entry.isBackground,
         focusedAlpha = focusedAlpha,
         alignment = agentTextAlign,
@@ -400,7 +432,11 @@ fun MetroLyricsLine(
           lyricStyle.copy(
             color =
               if (isActive && !entry.isBackground) {
-                if (isNothing) nothingTokens.textPrimary else expressiveAccent
+                when {
+                  isNothing -> nothingTokens.textPrimary
+                  isMetalGreen -> metalTokens.textPrimary
+                  else -> expressiveAccent
+                }
               } else {
                 baseLineColor
               },

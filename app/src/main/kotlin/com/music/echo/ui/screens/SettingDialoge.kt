@@ -48,7 +48,9 @@ import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.component.NothingSectionHeader
 import echo.music.iad1tya.ui.component.NothingStatusPill
 import echo.music.iad1tya.ui.theme.NothingRed
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
@@ -82,13 +84,19 @@ fun SettingDialoge(
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
 
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
     shape =
-      if (isNothing) RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
-      else BottomSheetDefaults.ExpandedShape,
+      when {
+        isNothing -> RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
+        isMetalGreen ->
+          RoundedCornerShape(topStart = metalTokens.sheetRadius, topEnd = metalTokens.sheetRadius)
+        else -> BottomSheetDefaults.ExpandedShape
+      },
     dragHandle = {
       if (isNothing) {
         Box(
@@ -98,15 +106,37 @@ fun SettingDialoge(
               .clip(CircleShape)
               .background(tokens.textMuted),
         )
+      } else if (isMetalGreen) {
+        Box(
+          modifier =
+            Modifier.padding(vertical = 12.dp)
+              .size(width = 40.dp, height = 4.dp)
+              .clip(CircleShape)
+              .background(metalTokens.borderHighlight),
+        )
       } else {
         BottomSheetDefaults.DragHandle()
       }
     },
-    containerColor = if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceContainer,
+    containerColor =
+      when {
+        isNothing -> tokens.surface1
+        isMetalGreen -> metalTokens.surface1
+        else -> MaterialTheme.colorScheme.surfaceContainer
+      },
   ) {
-    val primaryColor = if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface
+    val primaryColor =
+      when {
+        isNothing -> tokens.textPrimary
+        isMetalGreen -> metalTokens.textPrimary
+        else -> MaterialTheme.colorScheme.onSurface
+      }
     val onSecondaryColor =
-      if (isNothing) tokens.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant
+      when {
+        isNothing -> tokens.textSecondary
+        isMetalGreen -> metalTokens.textSecondary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+      }
 
     Column(
       modifier =
@@ -362,9 +392,15 @@ private fun DesktopReleaseBannerCard(
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val primary = MaterialTheme.colorScheme.primary
   val containerBg =
-    if (isNothing) tokens.surface2 else MaterialTheme.colorScheme.surfaceContainerHigh
+    when {
+      isNothing -> tokens.surface2
+      isMetalGreen -> metalTokens.surface2
+      else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
 
   Surface(
     shape = RoundedCornerShape(20.dp),
@@ -372,7 +408,11 @@ private fun DesktopReleaseBannerCard(
     border =
       BorderStroke(
         1.dp,
-        if (isNothing) tokens.border else primary.copy(alpha = borderAlpha),
+        when {
+          isNothing -> tokens.border
+          isMetalGreen -> metalTokens.borderHighlight
+          else -> primary.copy(alpha = borderAlpha)
+        },
       ),
     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick),
   ) {

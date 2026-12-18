@@ -145,7 +145,9 @@ import echo.music.iad1tya.ui.menu.SelectionMediaMetadataMenu
 import echo.music.iad1tya.ui.screens.CommentSheet
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.ShowMediaInfo
 import echo.music.iad1tya.utils.listItemShape
@@ -333,10 +335,12 @@ fun Queue(
     collapsedContent = {
       val isNothing = MaterialTheme.isNothingTheme
       val nothingTokens = MaterialTheme.nothing
+      val isMetalGreen = MaterialTheme.isMetalGreenTheme
       if (useNewPlayerDesign) {
 
         Row(
-          horizontalArrangement = Arrangement.spacedBy(if (isNothing) 8.dp else 6.dp),
+          horizontalArrangement =
+            Arrangement.spacedBy(if (isNothing || isMetalGreen) 8.dp else 6.dp),
           verticalAlignment = Alignment.CenterVertically,
           modifier =
             Modifier.fillMaxWidth()
@@ -350,7 +354,7 @@ fun Queue(
           val buttonSize = 42.dp
           val iconSize = 24.dp
           val queueShape =
-            if (isNothing) CircleShape
+            if (isNothing || isMetalGreen) CircleShape
             else
               RoundedCornerShape(
                 topStart = 50.dp,
@@ -358,9 +362,9 @@ fun Queue(
                 topEnd = 3.dp,
                 bottomEnd = 3.dp,
               )
-          val middleShape = if (isNothing) CircleShape else RoundedCornerShape(3.dp)
+          val middleShape = if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(3.dp)
           val repeatShape =
-            if (isNothing) CircleShape
+            if (isNothing || isMetalGreen) CircleShape
             else
               RoundedCornerShape(
                 topStart = 3.dp,
@@ -763,9 +767,18 @@ fun Queue(
 
     val isNothing = MaterialTheme.isNothingTheme
     val nothingTokens = MaterialTheme.nothing
+    val isMetalGreen = MaterialTheme.isMetalGreenTheme
+    val metalTokens = MaterialTheme.metalGreen
     Column(
       modifier =
-        Modifier.fillMaxSize().background(if (isNothing) nothingTokens.canvas else background),
+        Modifier.fillMaxSize()
+          .background(
+            when {
+              isNothing -> nothingTokens.canvas
+              isMetalGreen -> metalTokens.canvas
+              else -> background
+            },
+          ),
     ) {
       Column(
         modifier =
@@ -778,16 +791,25 @@ fun Queue(
             ),
       ) {
         val queueActionColors =
-          if (isNothing) {
-            IconButtonDefaults.filledTonalIconButtonColors(
-              containerColor = nothingTokens.surface1,
-              contentColor = nothingTokens.textPrimary,
-            )
-          } else {
-            IconButtonDefaults.filledTonalIconButtonColors()
+          when {
+            isNothing ->
+              IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = nothingTokens.surface1,
+                contentColor = nothingTokens.textPrimary,
+              )
+            isMetalGreen ->
+              IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = metalTokens.surface1,
+                contentColor = metalTokens.textPrimary,
+              )
+            else -> IconButtonDefaults.filledTonalIconButtonColors()
           }
         val queueActionBorder =
-          if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+          when {
+            isNothing -> Modifier.border(1.dp, nothingTokens.border, CircleShape)
+            isMetalGreen -> Modifier.border(1.dp, metalTokens.border, CircleShape)
+            else -> Modifier
+          }
 
         Row(
           verticalAlignment = Alignment.CenterVertically,
@@ -1330,8 +1352,11 @@ fun Queue(
                     isPlaying = isPlaying && isActive,
                     shape = listItemShape(index, mutableQueueWindows.size),
                     color =
-                      if (isNothing) nothingTokens.surface1
-                      else MaterialTheme.colorScheme.surfaceVariant,
+                      when {
+                        isNothing -> nothingTokens.surface1
+                        isMetalGreen -> metalTokens.surface1
+                        else -> MaterialTheme.colorScheme.surfaceVariant
+                      },
                     verticalPadding = 0.dp,
                     trailingContent = {
                       if (inSelectMode) {
@@ -1343,6 +1368,12 @@ fun Queue(
                         if (isNothing && isActive) {
                           Box(
                             modifier = Modifier.size(6.dp).clip(CircleShape).background(NothingRed),
+                          )
+                          Spacer(Modifier.width(4.dp))
+                        } else if (isMetalGreen && isActive) {
+                          Box(
+                            modifier =
+                              Modifier.size(6.dp).clip(CircleShape).background(metalTokens.accent),
                           )
                           Spacer(Modifier.width(4.dp))
                         }
@@ -1610,41 +1641,61 @@ private fun PlayerQueueButton(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val buttonModifier = Modifier.clip(shape).clickable(enabled = enabled, onClick = onClick)
 
   val alphaFactor = if (enabled) 1f else 0.35f
 
   val appliedModifier =
-    if (isNothing) {
-      if (isActive) {
+    when {
+      isNothing ->
+        if (isActive) {
+          modifier
+            .then(
+              buttonModifier
+                .background(tokens.textPrimary)
+                .border(width = 1.5.dp, color = NothingRed, shape = shape),
+            )
+            .alpha(alphaFactor)
+        } else {
+          modifier
+            .then(
+              buttonModifier
+                .background(tokens.surface1)
+                .border(width = 1.dp, color = tokens.border, shape = shape),
+            )
+            .alpha(alphaFactor)
+        }
+      isMetalGreen ->
+        if (isActive) {
+          modifier
+            .then(
+              buttonModifier
+                .background(metalTokens.accent)
+                .border(width = 1.dp, color = metalTokens.accent, shape = shape),
+            )
+            .alpha(alphaFactor)
+        } else {
+          modifier
+            .then(
+              buttonModifier
+                .background(metalTokens.surface1)
+                .border(width = 1.dp, color = metalTokens.border, shape = shape),
+            )
+            .alpha(alphaFactor)
+        }
+      isActive -> modifier.then(buttonModifier.background(textButtonColor)).alpha(alphaFactor)
+      else ->
         modifier
           .then(
-            buttonModifier
-              .background(tokens.textPrimary)
-              .border(width = 1.5.dp, color = NothingRed, shape = shape),
+            buttonModifier.border(
+              width = 1.dp,
+              color = textButtonColor.copy(alpha = 0.3f),
+              shape = shape,
+            ),
           )
           .alpha(alphaFactor)
-      } else {
-        modifier
-          .then(
-            buttonModifier
-              .background(tokens.surface1)
-              .border(width = 1.dp, color = tokens.border, shape = shape),
-          )
-          .alpha(alphaFactor)
-      }
-    } else if (isActive) {
-      modifier.then(buttonModifier.background(textButtonColor)).alpha(alphaFactor)
-    } else {
-      modifier
-        .then(
-          buttonModifier.border(
-            width = 1.dp,
-            color = textButtonColor.copy(alpha = 0.3f),
-            shape = shape,
-          ),
-        )
-        .alpha(alphaFactor)
     }
 
   Box(modifier = appliedModifier, contentAlignment = Alignment.Center) {
@@ -1653,8 +1704,11 @@ private fun PlayerQueueButton(
         text = text,
         style = if (isNothing) NothingTextStyles.monoBadge else MaterialTheme.typography.labelSmall,
         color =
-          if (isNothing) (if (isActive) tokens.canvas else tokens.textPrimary)
-          else iconButtonColor.copy(alpha = if (enabled) 1f else 0.6f),
+          when {
+            isNothing -> if (isActive) tokens.canvas else tokens.textPrimary
+            isMetalGreen -> if (isActive) metalTokens.onAccent else metalTokens.textPrimary
+            else -> iconButtonColor.copy(alpha = if (enabled) 1f else 0.6f)
+          },
         fontSize = 10.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -1663,20 +1717,21 @@ private fun PlayerQueueButton(
       )
     } else {
       val baseTint =
-        if (isNothing) {
-          if (isActive) tokens.canvas else tokens.textPrimary
-        } else if (isActive) {
-          iconButtonColor
-        } else {
-          when (playerBackground) {
-            PlayerBackgroundStyle.BLUR,
-            PlayerBackgroundStyle.GRADIENT,
-            PlayerBackgroundStyle.GLOW_ANIMATED,
-            PlayerBackgroundStyle.APPLE_MUSIC,
-            PlayerBackgroundStyle.LIVE_MESH,
-            PlayerBackgroundStyle.LIQUID_GLASS -> Color.White
-            PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-          }
+        when {
+          isNothing -> if (isActive) tokens.canvas else tokens.textPrimary
+          isMetalGreen -> if (isActive) metalTokens.onAccent else metalTokens.textPrimary
+          isActive -> iconButtonColor
+          else ->
+            when (playerBackground) {
+              PlayerBackgroundStyle.BLUR,
+              PlayerBackgroundStyle.GRADIENT,
+              PlayerBackgroundStyle.GLOW_ANIMATED,
+              PlayerBackgroundStyle.APPLE_MUSIC,
+              PlayerBackgroundStyle.LIVE_MESH,
+              PlayerBackgroundStyle.LIQUID_GLASS -> Color.White
+              PlayerBackgroundStyle.DEFAULT ->
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+            }
         }
       val finalTint = if (enabled) baseTint else baseTint.copy(alpha = 0.5f)
       Icon(

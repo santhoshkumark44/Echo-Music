@@ -312,7 +312,11 @@ fun ShowMediaInfo(videoId: String) {
                 modifier = Modifier.fillMaxWidth().height(100.dp),
                 contentAlignment = Alignment.Center,
               ) {
-                LoadingIndicator()
+                if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+                  echo.music.iad1tya.ui.component.MetalGreenLoadingIndicator()
+                } else {
+                  LoadingIndicator()
+                }
               }
             } else {
               Text(

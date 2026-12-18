@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.constants.ThumbnailCornerRadius
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -95,10 +96,14 @@ fun RandomizeGridItem(isLoading: Boolean, onClick: () -> Unit, modifier: Modifie
     )
 
     Box(modifier = Modifier.alpha(loadingAlpha)) {
-      LoadingIndicator(
-        modifier = Modifier.size(48.dp),
-        color = MaterialTheme.colorScheme.onSurface,
-      )
+      if (MaterialTheme.isMetalGreenTheme) {
+        MetalGreenLoadingIndicator(size = 44.dp, strokeWidth = 3.dp)
+      } else {
+        LoadingIndicator(
+          modifier = Modifier.size(48.dp),
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
     }
   }
 }

@@ -559,6 +559,13 @@ fun EchoSwitch(
       modifier = modifier,
       enabled = enabled,
     )
+  } else if (echo.music.iad1tya.ui.theme.LocalIsMetalGreenTheme.current) {
+    MetalGreenSwitch(
+      checked = checked,
+      onCheckedChange = onCheckedChange,
+      modifier = modifier,
+      enabled = enabled,
+    )
   } else {
     androidx.compose.material3.Switch(
       checked = checked,

@@ -173,7 +173,9 @@ import echo.music.iad1tya.ui.screens.settings.DarkMode
 import echo.music.iad1tya.ui.screens.settings.LyricsPosition
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.fadingEdge
 import echo.music.iad1tya.utils.ComposeToImage
@@ -225,8 +227,10 @@ fun Lyrics(
   val lyricsGlowEffect by rememberPreference(LyricsGlowEffectKey, false)
   val lyricsAnimationStyle by
     rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.echomusic_1)
-  val lyricsTextSize = 34f
-  val lyricsLineSpacing = 1.21f
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val lyricsTextSize = if (isMetalGreen) 40f else 34f
+  val lyricsLineSpacing = if (isMetalGreen) 1.25f else 1.21f
   val lyricsStandardBlur by rememberPreference(LyricsStandardBlurKey, false)
 
   val openRouterApiKey by rememberPreference(OpenRouterApiKey, "")
@@ -522,8 +526,18 @@ fun Lyrics(
 
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
-  val expressiveAccent = if (isNothing) nothingTokens.textPrimary else Color.White
-  val textColor = if (isNothing) nothingTokens.textPrimary else Color.White
+  val expressiveAccent =
+    when {
+      isNothing -> nothingTokens.textPrimary
+      isMetalGreen -> metalTokens.accent
+      else -> Color.White
+    }
+  val textColor =
+    when {
+      isNothing -> nothingTokens.textPrimary
+      isMetalGreen -> metalTokens.textPrimary
+      else -> Color.White
+    }
 
   var currentLineIndex by remember { mutableIntStateOf(-1) }
 
@@ -834,7 +848,12 @@ fun Lyrics(
             if (isNothing) NothingTextStyles.sectionHeader
             else MaterialTheme.typography.titleMedium,
           fontSize = if (isNothing) 16.sp else 20.sp,
-          color = if (isNothing) nothingTokens.textMuted else MaterialTheme.colorScheme.secondary,
+          color =
+            when {
+              isNothing -> nothingTokens.textMuted
+              isMetalGreen -> metalTokens.textMuted
+              else -> MaterialTheme.colorScheme.secondary
+            },
           textAlign = TextAlign.Center,
           fontWeight = FontWeight.Bold,
           modifier = Modifier.alpha(if (isNothing) 1f else 0.5f),
@@ -908,8 +927,11 @@ fun Lyrics(
                 if (isNothing) NothingTextStyles.monoBadge else MaterialTheme.typography.labelSmall,
               fontSize = if (isNothing) 11.sp else 12.sp,
               color =
-                if (isNothing) nothingTokens.textSecondary
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                when {
+                  isNothing -> nothingTokens.textSecondary
+                  isMetalGreen -> metalTokens.textSecondary
+                  else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                },
               fontWeight = FontWeight.Medium,
               modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             )
@@ -1160,12 +1182,20 @@ fun Lyrics(
         Card(
           shape = RoundedCornerShape(24.dp),
           elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-          border = if (isNothing) BorderStroke(1.dp, nothingTokens.border) else null,
+          border =
+            when {
+              isNothing -> BorderStroke(1.dp, nothingTokens.border)
+              isMetalGreen -> BorderStroke(1.dp, metalTokens.border)
+              else -> null
+            },
           colors =
             CardDefaults.cardColors(
               containerColor =
-                if (isNothing) nothingTokens.surface1
-                else MaterialTheme.colorScheme.surfaceContainerHighest,
+                when {
+                  isNothing -> nothingTokens.surface1
+                  isMetalGreen -> metalTokens.surface1
+                  else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                },
             ),
           modifier = Modifier.fillMaxWidth(0.9f),
         ) {

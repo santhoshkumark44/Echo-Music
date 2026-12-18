@@ -56,7 +56,9 @@ import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.screens.Screens
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
 
@@ -385,6 +387,8 @@ fun SettingsScreen(
   val scrollState = rememberScrollState()
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Column(
     Modifier.windowInsetsPadding(
         LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
@@ -410,6 +414,19 @@ fun SettingsScreen(
           color = tokens.textPrimary,
         )
       }
+    } else if (isMetalGreen) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 16.dp),
+      ) {
+        Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(metalTokens.accent))
+        Text(
+          text = stringResource(R.string.settings),
+          style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+          color = metalTokens.textPrimary,
+        )
+      }
     } else {
       Text(
         text = stringResource(R.string.settings),
@@ -430,13 +447,20 @@ fun SettingsScreen(
           style =
             if (isNothing) NothingTextStyles.monoTimer else MaterialTheme.typography.bodyLarge,
           color =
-            if (isNothing) tokens.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+            when {
+              isNothing -> tokens.textSecondary
+              isMetalGreen -> metalTokens.textSecondary
+              else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
       },
       leadingIcon = {
         Icon(
           imageVector = Icons.Rounded.Search,
           contentDescription = stringResource(R.string.search),
+          tint =
+            if (isMetalGreen) metalTokens.accent
+            else androidx.compose.material3.LocalContentColor.current,
         )
       },
       trailingIcon = {
@@ -446,13 +470,21 @@ fun SettingsScreen(
           }
         }
       },
-      shape = if (isNothing) CircleShape else RoundedCornerShape(28.dp),
+      shape = if (isNothing || isMetalGreen) CircleShape else RoundedCornerShape(28.dp),
       colors =
         TextFieldDefaults.colors(
           focusedContainerColor =
-            if (isNothing) tokens.surface2 else TextFieldDefaults.colors().focusedContainerColor,
+            when {
+              isNothing -> tokens.surface2
+              isMetalGreen -> metalTokens.surface2
+              else -> TextFieldDefaults.colors().focusedContainerColor
+            },
           unfocusedContainerColor =
-            if (isNothing) tokens.surface1 else TextFieldDefaults.colors().unfocusedContainerColor,
+            when {
+              isNothing -> tokens.surface1
+              isMetalGreen -> metalTokens.surface1
+              else -> TextFieldDefaults.colors().unfocusedContainerColor
+            },
           focusedIndicatorColor = Color.Transparent,
           unfocusedIndicatorColor = Color.Transparent,
           disabledIndicatorColor = Color.Transparent,
@@ -460,7 +492,13 @@ fun SettingsScreen(
       modifier =
         Modifier.fillMaxWidth()
           .padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
-          .then(if (isNothing) Modifier.border(1.dp, tokens.border, CircleShape) else Modifier),
+          .then(
+            when {
+              isNothing -> Modifier.border(1.dp, tokens.border, CircleShape)
+              isMetalGreen -> Modifier.border(1.dp, metalTokens.border, CircleShape)
+              else -> Modifier
+            },
+          ),
     )
 
     if (searchQuery.isEmpty()) {

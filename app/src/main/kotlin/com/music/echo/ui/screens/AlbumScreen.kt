@@ -100,6 +100,7 @@ import echo.music.iad1tya.ui.component.HeartBurstIcon
 import echo.music.iad1tya.ui.component.IconButton
 import echo.music.iad1tya.ui.component.LinkSegment
 import echo.music.iad1tya.ui.component.LocalMenuState
+import echo.music.iad1tya.ui.component.MetalGreenContainedLoadingIndicator
 import echo.music.iad1tya.ui.component.NavigationTitle
 import echo.music.iad1tya.ui.component.NothingArtworkFrame
 import echo.music.iad1tya.ui.component.SongListItem
@@ -111,6 +112,7 @@ import echo.music.iad1tya.ui.menu.YouTubeAlbumMenu
 import echo.music.iad1tya.ui.player.CanvasArtworkPlayer
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
@@ -859,7 +861,11 @@ fun AlbumScreen(
           modifier = Modifier.fillMaxWidth().padding(32.dp),
           contentAlignment = Alignment.Center,
         ) {
-          ContainedLoadingIndicator()
+          if (MaterialTheme.isMetalGreenTheme) {
+            MetalGreenContainedLoadingIndicator()
+          } else {
+            ContainedLoadingIndicator()
+          }
         }
       }
     }

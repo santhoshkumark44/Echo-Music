@@ -1450,7 +1450,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Integrations",
       "settings/integrations/listen_together",
     ),
-    SearchableSetting("Apple Music Inspired", null, "Appearance › Player style", "settings/appearance/section/player"),
+    SearchableSetting(
+      "Apple Music Inspired",
+      null,
+      "Appearance › Player style",
+      "settings/appearance/section/player",
+    ),
     SearchableSetting(
       stringResource(R.string.version, BuildConfig.VERSION_NAME),
       stringResource(R.string.version_desc),
@@ -1498,8 +1503,18 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Content",
       "settings/content",
     ),
-    SearchableSetting("Hide volume slider", null, "Appearance › Player style", "settings/appearance/section/player"),
-    SearchableSetting("Show codec on player", null, "Appearance › Player style", "settings/appearance/section/player"),
+    SearchableSetting(
+      "Hide volume slider",
+      null,
+      "Appearance › Player style",
+      "settings/appearance/section/player",
+    ),
+    SearchableSetting(
+      "Show codec on player",
+      null,
+      "Appearance › Player style",
+      "settings/appearance/section/player",
+    ),
     SearchableSetting(
       stringResource(R.string.experiment_settings),
       stringResource(R.string.experiment_settings_desc),
@@ -2382,6 +2397,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         SearchableSetting(
           stringResource(R.string.theme_mode_nothing_light),
           stringResource(R.string.theme_mode_nothing_desc),
+          "Appearance",
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
+          stringResource(R.string.theme_mode_metal_green),
+          stringResource(R.string.theme_mode_metal_green_desc),
           "Appearance",
           "settings/appearance/theme",
         ),

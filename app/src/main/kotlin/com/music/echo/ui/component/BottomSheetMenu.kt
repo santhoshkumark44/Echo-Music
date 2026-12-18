@@ -34,7 +34,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 val LocalMenuState = compositionLocalOf { MenuState() }
@@ -124,10 +126,21 @@ fun BottomSheetMenu(
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val resolvedBackground = if (isNothing) tokens.surface1 else background
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val resolvedBackground =
+    when {
+      isNothing -> tokens.surface1
+      isMetalGreen -> metalTokens.surface1
+      else -> background
+    }
   val sheetShape =
-    if (isNothing) RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
-    else BottomSheetDefaults.ExpandedShape
+    when {
+      isNothing -> RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
+      isMetalGreen ->
+        RoundedCornerShape(topStart = metalTokens.sheetRadius, topEnd = metalTokens.sheetRadius)
+      else -> BottomSheetDefaults.ExpandedShape
+    }
 
   AnimatedBottomSheet(
     isVisible = state.isVisible,
@@ -138,7 +151,12 @@ fun BottomSheetMenu(
     sheetState = sheetState,
     shape = sheetShape,
     containerColor = resolvedBackground,
-    contentColor = if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+    contentColor =
+      when {
+        isNothing -> tokens.textPrimary
+        isMetalGreen -> metalTokens.textPrimary
+        else -> MaterialTheme.colorScheme.onSurface
+      },
     dragHandle = {
       Box(
         modifier =
@@ -146,8 +164,11 @@ fun BottomSheetMenu(
             .size(width = 40.dp, height = 4.dp)
             .clip(RoundedCornerShape(2.dp))
             .background(
-              if (isNothing) tokens.textMuted
-              else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+              when {
+                isNothing -> tokens.textMuted
+                isMetalGreen -> metalTokens.borderHighlight
+                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+              },
             ),
       )
     },

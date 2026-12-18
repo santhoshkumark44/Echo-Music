@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.screens.Screens
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -79,7 +81,14 @@ fun AppNavigationRail(
   aiHubIconRes: Int? = null,
   aiHubContentDescription: String = "",
 ) {
-  val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val containerColor =
+    when {
+      isMetalGreen -> metalTokens.surface1
+      pureBlack -> Color.Black
+      else -> MaterialTheme.colorScheme.surfaceContainer
+    }
   val haptics = LocalHapticFeedback.current
   val viewConfiguration = LocalViewConfiguration.current
   var showMoreOptionsSheet by rememberSaveable { mutableStateOf(false) }
@@ -270,8 +279,20 @@ fun AppNavigationBar(
   glassEnabled: Boolean = false,
   onSearchLongClick: (() -> Unit)? = null,
 ) {
-  val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
-  val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val containerColor =
+    when {
+      isMetalGreen -> metalTokens.surface1
+      pureBlack -> Color.Black
+      else -> MaterialTheme.colorScheme.surfaceContainer
+    }
+  val contentColor =
+    when {
+      isMetalGreen -> metalTokens.textSecondary
+      pureBlack -> Color.White
+      else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
   val haptics = LocalHapticFeedback.current
   val viewConfiguration = LocalViewConfiguration.current
   val navModifier = modifier

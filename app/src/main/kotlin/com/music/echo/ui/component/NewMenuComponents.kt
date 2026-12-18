@@ -43,7 +43,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 @Composable
@@ -58,8 +60,20 @@ fun NewActionButton(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
-  val resolvedBg = if (isNothing) tokens.surface2 else backgroundColor
-  val resolvedContent = if (isNothing) tokens.textPrimary else contentColor
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
+  val resolvedBg =
+    when {
+      isNothing -> tokens.surface2
+      isMetalGreen -> metalTokens.surface2
+      else -> backgroundColor
+    }
+  val resolvedContent =
+    when {
+      isNothing -> tokens.textPrimary
+      isMetalGreen -> metalTokens.textPrimary
+      else -> contentColor
+    }
 
   val animatedBackground by
     animateColorAsState(
@@ -85,8 +99,13 @@ fun NewActionButton(
   Card(
     modifier = modifier.clickable(enabled = enabled) { performAction = true },
     colors = CardDefaults.cardColors(containerColor = animatedBackground),
-    shape = RoundedCornerShape(if (isNothing) 20.dp else 16.dp),
-    border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
+    shape = RoundedCornerShape(if (isNothing || isMetalGreen) 20.dp else 16.dp),
+    border =
+      when {
+        isNothing -> BorderStroke(1.dp, tokens.border)
+        isMetalGreen -> BorderStroke(1.dp, metalTokens.border)
+        else -> null
+      },
     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
   ) {
     Column(

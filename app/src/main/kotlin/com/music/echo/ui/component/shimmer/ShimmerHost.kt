@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.valentinilk.shimmer.defaultShimmerTheme
 import com.valentinilk.shimmer.shimmer
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 
 @Composable
 fun ShimmerHost(
@@ -30,23 +32,33 @@ fun ShimmerHost(
 
 @Composable
 fun getShimmerTheme(): com.valentinilk.shimmer.ShimmerTheme {
+  val isMetalGreen = androidx.compose.material3.MaterialTheme.isMetalGreenTheme
+  val metalTokens = androidx.compose.material3.MaterialTheme.metalGreen
   val surfaceVariant = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
   return defaultShimmerTheme.copy(
     animationSpec =
       infiniteRepeatable(
         animation =
           tween(
-            durationMillis = 800,
+            durationMillis = if (isMetalGreen) 950 else 800,
             easing = LinearEasing,
             delayMillis = 250,
           ),
         repeatMode = RepeatMode.Restart,
       ),
     shaderColors =
-      listOf(
-        surfaceVariant.copy(alpha = 0.25f),
-        surfaceVariant.copy(alpha = 0.50f),
-        surfaceVariant.copy(alpha = 0.25f),
-      ),
+      if (isMetalGreen) {
+        listOf(
+          metalTokens.surface2.copy(alpha = 0.45f),
+          metalTokens.borderHighlight.copy(alpha = 0.55f),
+          metalTokens.surface2.copy(alpha = 0.45f),
+        )
+      } else {
+        listOf(
+          surfaceVariant.copy(alpha = 0.25f),
+          surfaceVariant.copy(alpha = 0.50f),
+          surfaceVariant.copy(alpha = 0.25f),
+        )
+      },
   )
 }

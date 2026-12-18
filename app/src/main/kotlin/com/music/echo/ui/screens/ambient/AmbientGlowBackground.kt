@@ -33,6 +33,8 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
 import echo.music.iad1tya.models.MediaMetadata
+import echo.music.iad1tya.ui.component.MetalGreenAmbientBackdrop
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import kotlinx.coroutines.Dispatchers
@@ -41,11 +43,12 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AmbientGlowBackground(mediaMetadata: MediaMetadata?, modifier: Modifier = Modifier) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
   var gradientColors by remember { mutableStateOf<List<Color>>(emptyList()) }
   val context = LocalContext.current
 
-  LaunchedEffect(mediaMetadata?.id, isNothing) {
-    if (isNothing) return@LaunchedEffect
+  LaunchedEffect(mediaMetadata?.id, isNothing, isMetalGreen) {
+    if (isNothing || isMetalGreen) return@LaunchedEffect
     val currentMetadata = mediaMetadata ?: return@LaunchedEffect
     val url = currentMetadata.thumbnailUrl ?: return@LaunchedEffect
 
@@ -80,6 +83,10 @@ fun AmbientGlowBackground(mediaMetadata: MediaMetadata?, modifier: Modifier = Mo
 
   if (isNothing) {
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.nothing.canvas))
+    return
+  }
+  if (isMetalGreen) {
+    MetalGreenAmbientBackdrop(modifier = modifier)
     return
   }
 

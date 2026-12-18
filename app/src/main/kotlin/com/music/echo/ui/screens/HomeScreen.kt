@@ -137,6 +137,8 @@ import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.HomeShortcutTile
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
 import echo.music.iad1tya.ui.component.LocalMenuState
+import echo.music.iad1tya.ui.component.MetalGreenLoadingIndicator
+import echo.music.iad1tya.ui.component.MetalGreenPullToRefreshIndicator
 import echo.music.iad1tya.ui.component.NavigationTitle
 import echo.music.iad1tya.ui.component.NothingStatusPill
 import echo.music.iad1tya.ui.component.PlaylistGridItem
@@ -158,7 +160,9 @@ import echo.music.iad1tya.ui.menu.YouTubePlaylistMenu
 import echo.music.iad1tya.ui.menu.YouTubeSongMenu
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.SnapLayoutInfoProvider
 import echo.music.iad1tya.ui.utils.resize
@@ -222,10 +226,13 @@ fun CommunityPlaylistCard(
   val scope = rememberCoroutineScope()
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val isDark = if (isNothing) tokens.isDark else isSystemInDarkTheme()
   val containerColor =
     when {
       isNothing -> tokens.surface1
+      isMetalGreen -> metalTokens.surface1
       isDark -> MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)
       else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
@@ -236,8 +243,20 @@ fun CommunityPlaylistCard(
   Card(
     modifier = modifier.width(320.dp).height(420.dp),
     colors = CardDefaults.cardColors(containerColor = containerColor),
-    shape = RoundedCornerShape(if (isNothing) tokens.cardRadius else 28.dp),
-    border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
+    shape =
+      RoundedCornerShape(
+        when {
+          isNothing -> tokens.cardRadius
+          isMetalGreen -> metalTokens.cardRadius
+          else -> 28.dp
+        },
+      ),
+    border =
+      when {
+        isNothing -> BorderStroke(1.dp, tokens.border)
+        isMetalGreen -> BorderStroke(1.dp, metalTokens.border)
+        else -> null
+      },
     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     onClick = onClick,
   ) {
@@ -802,13 +821,23 @@ fun HomeScreen(
     isRefreshing = isRefreshing,
     onRefresh = viewModel::refresh,
     indicator = {
-      PullToRefreshDefaults.LoadingIndicator(
-        state = pullRefreshState,
-        isRefreshing = isRefreshing,
-        modifier =
-          Modifier.align(Alignment.TopCenter)
-            .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
-      )
+      if (MaterialTheme.isMetalGreenTheme) {
+        MetalGreenPullToRefreshIndicator(
+          state = pullRefreshState,
+          isRefreshing = isRefreshing,
+          modifier =
+            Modifier.align(Alignment.TopCenter)
+              .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
+        )
+      } else {
+        PullToRefreshDefaults.LoadingIndicator(
+          state = pullRefreshState,
+          isRefreshing = isRefreshing,
+          modifier =
+            Modifier.align(Alignment.TopCenter)
+              .padding(LocalPlayerAwareWindowInsets.current.asPaddingValues()),
+        )
+      }
     },
   ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
@@ -863,29 +892,45 @@ fun HomeScreen(
             leading = {
               val isNothing = MaterialTheme.isNothingTheme
               val tokens = MaterialTheme.nothing
+              val isMetalGreen = MaterialTheme.isMetalGreenTheme
+              val metalTokens = MaterialTheme.metalGreen
               Box(
                 contentAlignment = Alignment.Center,
                 modifier =
                   Modifier.size(32.dp)
                     .clip(CircleShape)
                     .background(
-                      if (isNothing) tokens.surface1
-                      else MaterialTheme.colorScheme.surfaceContainer,
+                      when {
+                        isNothing -> tokens.surface1
+                        isMetalGreen -> metalTokens.surface1
+                        else -> MaterialTheme.colorScheme.surfaceContainer
+                      },
                     )
                     .then(
-                      if (isNothing) Modifier.border(1.dp, tokens.border, CircleShape)
-                      else Modifier,
+                      when {
+                        isNothing -> Modifier.border(1.dp, tokens.border, CircleShape)
+                        isMetalGreen -> Modifier.border(1.dp, metalTokens.border, CircleShape)
+                        else -> Modifier
+                      },
                     )
                     .clickable(enabled = !isRandomizing, onClick = surpriseMe),
               ) {
                 if (isRandomizing) {
-                  CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                  if (isMetalGreen) {
+                    MetalGreenLoadingIndicator(size = 16.dp, strokeWidth = 2.dp)
+                  } else {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                  }
                 } else {
                   Icon(
                     painter = painterResource(R.drawable.shuffle),
                     contentDescription = stringResource(R.string.home_surprise_me),
                     tint =
-                      if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+                      when {
+                        isNothing -> tokens.textPrimary
+                        isMetalGreen -> metalTokens.accent
+                        else -> MaterialTheme.colorScheme.onSurface
+                      },
                     modifier = Modifier.size(18.dp),
                   )
                 }
@@ -1052,18 +1097,28 @@ fun HomeScreen(
 
                       val isNothing = MaterialTheme.isNothingTheme
                       val tokens = MaterialTheme.nothing
-                      val heroShape = RoundedCornerShape(if (isNothing) 22.dp else 28.dp)
+                      val isMetalGreen = MaterialTheme.isMetalGreenTheme
+                      val metalTokens = MaterialTheme.metalGreen
+                      val heroShape =
+                        RoundedCornerShape(if (isNothing || isMetalGreen) 22.dp else 28.dp)
                       Box(
                         modifier =
                           Modifier.fillMaxSize()
-                            .maskClip(if (isNothing) heroShape else MaterialTheme.shapes.extraLarge)
+                            .maskClip(
+                              if (isNothing || isMetalGreen) heroShape
+                              else MaterialTheme.shapes.extraLarge,
+                            )
                             .maskBorder(
                               BorderStroke(
                                 1.dp,
-                                if (isNothing) tokens.border
-                                else MaterialTheme.colorScheme.outlineVariant,
+                                when {
+                                  isNothing -> tokens.border
+                                  isMetalGreen -> metalTokens.border
+                                  else -> MaterialTheme.colorScheme.outlineVariant
+                                },
                               ),
-                              if (isNothing) heroShape else MaterialTheme.shapes.extraLarge,
+                              if (isNothing || isMetalGreen) heroShape
+                              else MaterialTheme.shapes.extraLarge,
                             )
                             .focusable()
                             .combinedClickable(

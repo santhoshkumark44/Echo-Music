@@ -86,7 +86,9 @@ import echo.music.iad1tya.constants.NavigationBarHeight
 import echo.music.iad1tya.ui.screens.Screens
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import kotlinx.coroutines.launch
 
@@ -121,9 +123,12 @@ fun FloatingNavigationToolbar(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val toolbarContainerColor =
     when {
       isNothing -> tokens.surface1
+      isMetalGreen -> metalTokens.surface1
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
@@ -132,9 +137,14 @@ fun FloatingNavigationToolbar(
       toolbarContainerColor = androidx.compose.ui.graphics.Color.Transparent,
     )
 
-  val outlineColor = if (isNothing) tokens.border else MaterialTheme.colorScheme.outline
+  val outlineColor =
+    when {
+      isNothing -> tokens.border
+      isMetalGreen -> metalTokens.border
+      else -> MaterialTheme.colorScheme.outline
+    }
   val glassConfig = LocalGlassEffectConfig.current
-  val useGlass = !isNothing && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
+  val useGlass = !isNothing && !isMetalGreen && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
 
   val toolbarModifier =
     if (useGlass) {
@@ -153,7 +163,11 @@ fun FloatingNavigationToolbar(
       }
       .border(
         1.dp,
-        if (isNothing) tokens.border else outlineColor.copy(alpha = 0.3f),
+        when {
+          isNothing -> tokens.border
+          isMetalGreen -> metalTokens.border
+          else -> outlineColor.copy(alpha = 0.3f)
+        },
         androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
       )
 
@@ -657,6 +671,12 @@ private fun FloatingNavigationToolbarItem(
         Box(
           modifier = Modifier.size(4.dp).clip(CircleShape).background(NothingRed),
         )
+      } else if (MaterialTheme.isMetalGreenTheme && selected) {
+        Spacer(modifier = Modifier.size(2.dp))
+        Box(
+          modifier =
+            Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.metalGreen.accent),
+        )
       }
     }
 
@@ -715,6 +735,7 @@ private fun FloatingNavigationToolbarItem(
 private fun floatingToolbarContainerColor(pureBlack: Boolean): Color {
   return when {
     MaterialTheme.isNothingTheme -> MaterialTheme.nothing.surface1
+    MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.surface1
     pureBlack -> Color.Black
     else -> MaterialTheme.colorScheme.surfaceContainer
   }
@@ -722,32 +743,47 @@ private fun floatingToolbarContainerColor(pureBlack: Boolean): Color {
 
 @Composable
 private fun floatingToolbarFabContainerColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.surface2
-  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.surface2
+    MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.accent
+    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  }
 }
 
 @Composable
 private fun floatingToolbarFabContentColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textPrimary
-  else MaterialTheme.colorScheme.onSurface
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textPrimary
+    MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.onAccent
+    else -> MaterialTheme.colorScheme.onSurface
+  }
 }
 
 @Composable
 private fun floatingToolbarSelectedItemContainerColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.surface2
-  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.surface2
+    MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.surface2
+    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  }
 }
 
 @Composable
 private fun floatingToolbarSelectedItemContentColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textPrimary
-  else MaterialTheme.colorScheme.onSurface
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textPrimary
+    MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.accent
+    else -> MaterialTheme.colorScheme.onSurface
+  }
 }
 
 @Composable
 private fun floatingToolbarItemContentColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textSecondary
-  else MaterialTheme.colorScheme.onSurfaceVariant
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textSecondary
+    MaterialTheme.isMetalGreenTheme -> MaterialTheme.metalGreen.textSecondary
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+  }
 }
 
 @Composable

@@ -29,7 +29,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.R
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 
 @Composable
@@ -43,6 +45,8 @@ fun NavigationTitle(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -106,6 +110,25 @@ fun NavigationTitle(
           color = tokens.surface2,
           contentColor = tokens.textPrimary,
           border = BorderStroke(1.dp, tokens.border),
+          tonalElevation = 0.dp,
+          shadowElevation = 0.dp,
+          modifier = Modifier.size(36.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              painter = painterResource(R.drawable.play),
+              contentDescription = stringResource(R.string.play_all),
+              modifier = Modifier.size(18.dp),
+            )
+          }
+        }
+      } else if (isMetalGreen) {
+        Surface(
+          onClick = playAllClick,
+          shape = CircleShape,
+          color = metalTokens.surface2,
+          contentColor = metalTokens.accent,
+          border = BorderStroke(1.dp, metalTokens.borderHighlight),
           tonalElevation = 0.dp,
           shadowElevation = 0.dp,
           modifier = Modifier.size(36.dp),

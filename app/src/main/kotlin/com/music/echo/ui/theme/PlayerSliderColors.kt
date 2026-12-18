@@ -28,6 +28,19 @@ object PlayerSliderColors {
         disabledThumbColor = tokens.accentRed,
       )
     }
+    if (MaterialTheme.isMetalGreenTheme) {
+      val tokens = MaterialTheme.metalGreen
+      return SliderDefaults.colors(
+        activeTrackColor = tokens.accent,
+        activeTickColor = tokens.accent,
+        inactiveTickColor = tokens.textMuted,
+        thumbColor = tokens.accent,
+        inactiveTrackColor = tokens.border,
+        disabledActiveTrackColor = tokens.accent.copy(alpha = 0.6f),
+        disabledInactiveTrackColor = tokens.border.copy(alpha = 0.5f),
+        disabledThumbColor = tokens.accent.copy(alpha = 0.6f),
+      )
+    }
 
     val inactiveTrackColor =
       when (playerBackground) {

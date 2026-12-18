@@ -73,21 +73,26 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.DarkModeKey
+import echo.music.iad1tya.constants.IsMetalGreenThemeKey
 import echo.music.iad1tya.constants.IsMonochromeThemeKey
 import echo.music.iad1tya.constants.IsNothingThemeKey
 import echo.music.iad1tya.constants.PureBlackKey
 import echo.music.iad1tya.constants.PureBlackMiniPlayerKey
 import echo.music.iad1tya.constants.SelectedThemeColorKey
+import echo.music.iad1tya.ui.component.MetalGreenSwitch
 import echo.music.iad1tya.ui.component.NothingDottedDivider
 import echo.music.iad1tya.ui.component.NothingSectionHeader
 import echo.music.iad1tya.ui.component.NothingSwitch
 import echo.music.iad1tya.ui.theme.DefaultThemeColor
+import echo.music.iad1tya.ui.theme.MetalGreenDarkTokens
 import echo.music.iad1tya.ui.theme.NothingDarkTokens
 import echo.music.iad1tya.ui.theme.NothingFonts
 import echo.music.iad1tya.ui.theme.NothingLightTokens
 import echo.music.iad1tya.ui.theme.NothingRed
 import echo.music.iad1tya.ui.theme.NothingTextStyles
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
@@ -103,6 +108,8 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
     rememberPreference(IsMonochromeThemeKey, defaultValue = false)
   val (isNothingTheme, onNothingThemeChange) =
     rememberPreference(IsNothingThemeKey, defaultValue = false)
+  val (isMetalGreenTheme, onMetalGreenThemeChange) =
+    rememberPreference(IsMetalGreenThemeKey, defaultValue = false)
 
   val onPureBlackChange: (Boolean) -> Unit = { enabled ->
     onPureBlackChangeRaw(enabled)
@@ -115,15 +122,23 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
 
   val handleColorSelection: (Color) -> Unit = { color ->
     onNothingThemeChange(false)
+    onMetalGreenThemeChange(false)
     onMonochromeChange(false)
     onSelectedThemeColorChange(color.toArgb())
   }
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
 
   Scaffold(
-    containerColor = if (isNothing) tokens.canvas else MaterialTheme.colorScheme.surface,
+    containerColor =
+      when {
+        isNothing -> tokens.canvas
+        isMetalGreen -> metalTokens.canvas
+        else -> MaterialTheme.colorScheme.surface
+      },
     topBar = {
       TopAppBar(
         title = {
@@ -146,9 +161,18 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
         },
         colors =
           TopAppBarDefaults.topAppBarColors(
-            containerColor = if (isNothing) tokens.canvas else Color.Transparent,
+            containerColor =
+              when {
+                isNothing -> tokens.canvas
+                isMetalGreen -> metalTokens.canvas
+                else -> Color.Transparent
+              },
             scrolledContainerColor =
-              if (isNothing) tokens.canvas else MaterialTheme.colorScheme.surface,
+              when {
+                isNothing -> tokens.canvas
+                isMetalGreen -> metalTokens.surface1
+                else -> MaterialTheme.colorScheme.surface
+              },
           ),
       )
     },
@@ -157,18 +181,19 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
       modifier =
         Modifier.fillMaxSize()
           .then(
-            if (isNothing) {
-              Modifier.background(tokens.canvas)
-            } else {
-              Modifier.background(
-                Brush.verticalGradient(
-                  colors =
-                    listOf(
-                      MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
-                      MaterialTheme.colorScheme.surface,
-                    ),
-                ),
-              )
+            when {
+              isNothing -> Modifier.background(tokens.canvas)
+              isMetalGreen -> Modifier.background(metalTokens.canvas)
+              else ->
+                Modifier.background(
+                  Brush.verticalGradient(
+                    colors =
+                      listOf(
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f),
+                        MaterialTheme.colorScheme.surface,
+                      ),
+                  ),
+                )
             },
           )
           .padding(innerPadding),
@@ -201,8 +226,9 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_nothing),
               darkPreview = true,
-              isSelected = isNothingTheme && darkMode != DarkMode.OFF,
+              isSelected = isNothingTheme && !isMetalGreenTheme && darkMode != DarkMode.OFF,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(true)
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(true)
@@ -213,8 +239,9 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_nothing_light),
               darkPreview = false,
-              isSelected = isNothingTheme && darkMode == DarkMode.OFF,
+              isSelected = isNothingTheme && !isMetalGreenTheme && darkMode == DarkMode.OFF,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(true)
                 onDarkModeChange(DarkMode.OFF)
                 onPureBlackChange(false)
@@ -222,6 +249,20 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               },
             )
           }
+
+          MetalGreenThemeModeCard(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.theme_mode_metal_green),
+            subtitle = stringResource(R.string.theme_mode_metal_green_desc),
+            isSelected = isMetalGreenTheme,
+            onClick = {
+              onMetalGreenThemeChange(true)
+              onNothingThemeChange(false)
+              onDarkModeChange(DarkMode.ON)
+              onPureBlackChange(false)
+              onMonochromeChange(false)
+            },
+          )
 
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -231,8 +272,10 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.dark_theme_follow_system),
               icon = Icons.Rounded.BrightnessAuto,
-              isSelected = !isNothingTheme && darkMode == DarkMode.AUTO && !isMonochrome,
+              isSelected =
+                !isNothingTheme && !isMetalGreenTheme && darkMode == DarkMode.AUTO && !isMonochrome,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.AUTO)
                 onPureBlackChange(false)
@@ -243,8 +286,10 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = "Light",
               icon = Icons.Rounded.LightMode,
-              isSelected = !isNothingTheme && darkMode == DarkMode.OFF && !isMonochrome,
+              isSelected =
+                !isNothingTheme && !isMetalGreenTheme && darkMode == DarkMode.OFF && !isMonochrome,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.OFF)
                 onPureBlackChange(false)
@@ -261,8 +306,13 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               title = "Dark",
               icon = Icons.Rounded.DarkMode,
               isSelected =
-                !isNothingTheme && darkMode == DarkMode.ON && !pureBlack && !isMonochrome,
+                !isNothingTheme &&
+                  !isMetalGreenTheme &&
+                  darkMode == DarkMode.ON &&
+                  !pureBlack &&
+                  !isMonochrome,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(false)
@@ -273,8 +323,9 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = "AMOLED",
               icon = Icons.Rounded.Contrast,
-              isSelected = !isNothingTheme && pureBlack && !isMonochrome,
+              isSelected = !isNothingTheme && !isMetalGreenTheme && pureBlack && !isMonochrome,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.ON)
                 onPureBlackChange(true)
@@ -290,8 +341,9 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = stringResource(R.string.theme_mode_monochrome),
               painter = painterResource(R.drawable.ic_monochrome_mode),
-              isSelected = !isNothingTheme && isMonochrome && !pureBlack,
+              isSelected = !isNothingTheme && !isMetalGreenTheme && isMonochrome && !pureBlack,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(false)
                 onMonochromeChange(true)
                 onPureBlackChange(false)
@@ -301,8 +353,9 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               modifier = Modifier.weight(1f),
               title = "Monochrome OLED",
               painter = painterResource(R.drawable.ic_monochrome_mode),
-              isSelected = !isNothingTheme && isMonochrome && pureBlack,
+              isSelected = !isNothingTheme && !isMetalGreenTheme && isMonochrome && pureBlack,
               onClick = {
+                onMetalGreenThemeChange(false)
                 onNothingThemeChange(false)
                 onDarkModeChange(DarkMode.ON)
                 onMonochromeChange(true)
@@ -319,7 +372,9 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
         } else {
           HorizontalDivider(
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+            color =
+              if (isMetalGreen) metalTokens.border
+              else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
           )
         }
       }
@@ -343,19 +398,32 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
 
         Card(
           modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(if (isNothing) tokens.cardRadius else 32.dp),
+          shape =
+            RoundedCornerShape(
+              when {
+                isNothing -> tokens.cardRadius
+                isMetalGreen -> metalTokens.cardRadius
+                else -> 32.dp
+              },
+            ),
           colors =
             CardDefaults.cardColors(
               containerColor =
-                if (isNothing) tokens.surface1
-                else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f),
+                when {
+                  isNothing -> tokens.surface1
+                  isMetalGreen -> metalTokens.surface1
+                  else -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
+                },
             ),
           elevation = CardDefaults.cardElevation(0.dp),
           border =
             BorderStroke(
               1.dp,
-              if (isNothing) tokens.border
-              else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
+              when {
+                isNothing -> tokens.border
+                isMetalGreen -> metalTokens.border
+                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
+              },
             ),
         ) {
           Column(
@@ -374,6 +442,20 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                   color = tokens.textSecondary,
                 )
               }
+            } else if (isMetalGreen) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                Box(
+                  modifier = Modifier.size(8.dp).clip(CircleShape).background(metalTokens.accent),
+                )
+                Text(
+                  text = stringResource(R.string.theme_mode_metal_green_desc),
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = metalTokens.textSecondary,
+                )
+              }
             }
             val isDynamic = selectedThemeColor == DefaultThemeColor
             Row(
@@ -381,7 +463,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                 Modifier.fillMaxWidth()
                   .clip(RoundedCornerShape(16.dp))
                   .clickable {
-                    if (!isDynamic) {
+                    if (!isDynamic || isNothingTheme || isMetalGreenTheme) {
                       handleColorSelection(DefaultThemeColor)
                     } else {
                       handleColorSelection(Color(0xFF1E88E5))
@@ -400,8 +482,11 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                     Modifier.size(40.dp)
                       .clip(RoundedCornerShape(12.dp))
                       .background(
-                        if (isNothing) tokens.surface2
-                        else MaterialTheme.colorScheme.primaryContainer,
+                        when {
+                          isNothing -> tokens.surface2
+                          isMetalGreen -> metalTokens.surface2
+                          else -> MaterialTheme.colorScheme.primaryContainer
+                        },
                       ),
                   contentAlignment = Alignment.Center,
                 ) {
@@ -409,8 +494,11 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                     painter = painterResource(R.drawable.palette),
                     contentDescription = null,
                     tint =
-                      if (isNothing) tokens.textPrimary
-                      else MaterialTheme.colorScheme.onPrimaryContainer,
+                      when {
+                        isNothing -> tokens.textPrimary
+                        isMetalGreen -> metalTokens.accent
+                        else -> MaterialTheme.colorScheme.onPrimaryContainer
+                      },
                     modifier = Modifier.size(24.dp),
                   )
                 }
@@ -424,6 +512,17 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               if (isNothing) {
                 NothingSwitch(
                   checked = isDynamic && !isNothingTheme,
+                  onCheckedChange = { checked ->
+                    if (checked) {
+                      handleColorSelection(DefaultThemeColor)
+                    } else {
+                      handleColorSelection(Color(0xFF1E88E5))
+                    }
+                  },
+                )
+              } else if (isMetalGreen) {
+                MetalGreenSwitch(
+                  checked = false,
                   onCheckedChange = { checked ->
                     if (checked) {
                       handleColorSelection(DefaultThemeColor)
@@ -446,7 +545,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
               }
             }
 
-            AnimatedVisibility(visible = !isDynamic && !isNothingTheme) {
+            AnimatedVisibility(visible = !isDynamic && !isNothingTheme && !isMetalGreenTheme) {
               HsvColorPicker(
                 initialColor =
                   if (selectedThemeColor == DefaultThemeColor) Color(0xFF1E88E5)
@@ -530,6 +629,92 @@ private fun NothingThemeModeCard(
 }
 
 @Composable
+private fun MetalGreenThemeModeCard(
+  modifier: Modifier = Modifier,
+  title: String,
+  subtitle: String,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+) {
+  val t = MetalGreenDarkTokens
+  val scale by
+    animateFloatAsState(
+      targetValue = if (isSelected) 1.015f else 1f,
+      animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+      label = "metalGreenCardScale",
+    )
+
+  Box(
+    modifier =
+      modifier
+        .graphicsLayer {
+          scaleX = scale
+          scaleY = scale
+        }
+        .clip(RoundedCornerShape(22.dp))
+        .background(
+          Brush.linearGradient(
+            colors = listOf(t.surface1, t.surface2, Color(0xFF1D2414)),
+          ),
+        )
+        .border(
+          width = if (isSelected) 2.dp else 1.dp,
+          color = if (isSelected) t.accent else t.border,
+          shape = RoundedCornerShape(22.dp),
+        )
+        .clickable(onClick = onClick)
+        .padding(horizontal = 18.dp, vertical = 18.dp),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(t.accent))
+          Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = t.textPrimary,
+          )
+        }
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = t.textSecondary,
+        )
+      }
+
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier =
+          Modifier.clip(CircleShape)
+            .background(if (isSelected) t.accent else t.canvas)
+            .border(1.dp, if (isSelected) t.accent else t.borderHighlight, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+      ) {
+        Text(
+          text = "LIME",
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.Bold,
+          letterSpacing = 1.sp,
+          color = if (isSelected) t.onAccent else t.accent,
+        )
+      }
+    }
+  }
+}
+
+@Composable
 fun ThemeModeCard(
   modifier: Modifier = Modifier,
   title: String,
@@ -540,6 +725,8 @@ fun ThemeModeCard(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   val scale by
     animateFloatAsState(
       targetValue = if (isSelected) 1.02f else 1f,
@@ -557,6 +744,8 @@ fun ThemeModeCard(
     when {
       isNothing && isSelected -> NothingRed
       isNothing -> tokens.border
+      isMetalGreen && isSelected -> metalTokens.accent
+      isMetalGreen -> metalTokens.border
       isSelected -> MaterialTheme.colorScheme.primary
       else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
     }
@@ -569,6 +758,14 @@ fun ThemeModeCard(
             listOf(
               if (isSelected) tokens.surface2 else tokens.surface1,
               if (isSelected) tokens.surface2 else tokens.surface1,
+            ),
+        )
+      isMetalGreen ->
+        Brush.linearGradient(
+          colors =
+            listOf(
+              if (isSelected) metalTokens.surface2 else metalTokens.surface1,
+              if (isSelected) metalTokens.surface2 else metalTokens.surface1,
             ),
         )
       isSelected ->

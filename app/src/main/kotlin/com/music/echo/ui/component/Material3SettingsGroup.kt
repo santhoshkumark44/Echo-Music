@@ -32,7 +32,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import echo.music.iad1tya.ui.theme.isMetalGreenTheme
 import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.metalGreen
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.scrollToOnHighlight
 
@@ -45,6 +47,8 @@ fun Material3SettingsGroup(
 ) {
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
+  val isMetalGreen = MaterialTheme.isMetalGreenTheme
+  val metalTokens = MaterialTheme.metalGreen
   Column(modifier = Modifier.fillMaxWidth()) {
     title?.let {
       if (isNothing) {
@@ -65,7 +69,8 @@ fun Material3SettingsGroup(
             MaterialTheme.typography.labelLarge.copy(
               fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
             ),
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color =
+            if (isMetalGreen) metalTokens.accent else MaterialTheme.colorScheme.onSurfaceVariant,
           modifier =
             Modifier.padding(
               bottom = if (compact) 4.dp else 8.dp,
@@ -90,6 +95,26 @@ fun Material3SettingsGroup(
             if (index < items.lastIndex) {
               NothingDottedDivider(
                 color = tokens.border,
+                modifier = Modifier.padding(horizontal = if (compact) 14.dp else 20.dp),
+              )
+            }
+          }
+        }
+      }
+    } else if (isMetalGreen) {
+      Card(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(metalTokens.cardRadius),
+        colors = CardDefaults.cardColors(containerColor = metalTokens.surface1),
+        border = BorderStroke(metalTokens.borderWidth, metalTokens.border),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+      ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          items.forEachIndexed { index, item ->
+            Material3SettingsItemRow(item = item, compact = compact, scrollState = scrollState)
+            if (index < items.lastIndex) {
+              androidx.compose.material3.HorizontalDivider(
+                color = metalTokens.border.copy(alpha = 0.7f),
                 modifier = Modifier.padding(horizontal = if (compact) 14.dp else 20.dp),
               )
             }

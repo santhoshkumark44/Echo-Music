@@ -131,3 +131,13 @@ When enabled via **Settings → Appearance → Theme** (`Nothing` OLED Dark or `
   * Signature accent (`NothingRed` `#D71921`): used strictly for active navigation dot indicators, play/pause ring highlights, seekbar progress tips, switches, live dot badges, active queue indicators, and liked-heart accents. Album art remains the sole rich color element; Liquid Glass, full-screen rainbow blur, and dynamic album color extraction are disabled.
 * **Typography (`NothingFonts` / `NothingTextStyles`):** `DotGothic16` uppercase (`0.06em`–`0.1em` tracking) for display titles and section headers, `Inter` for track titles and body text, and `JetBrains Mono` with `tnum` tabular figures for durations, codec badges, and zero-padded track indices (`01`, `02`, `03`).
 * **Geometry & Components (`NothingComponents.kt`):** Full pills (`CircleShape`), circular transport buttons, `20–24.dp` flat bordered cards with `0.dp` shadow/elevation, `NothingDottedDivider` (`· · · · ·`), `NothingDottedSeekbar` (solid elapsed line, Nothing Red thumb, dotted remaining track for seekbar and volume controls), `NothingDotEqualizer`, `NothingArtworkFrame` (crop marks + `1.dp` border), `NothingSwitch` / `EchoSwitch`, floating pill nav bars, and `NothingCircularProgressArtwork` circular mini-player progress ring with red progress dot.
+
+---
+
+## Metal Green Theme
+
+When enabled via **Settings → Appearance → Theme** (`Metal Green`), Echo Music switches to an obsidian-and-lime dark theme layer driven by `MaterialTheme.isMetalGreenTheme` and `MaterialTheme.metalGreen` (`MetalGreenTokens.kt`), while keeping existing app icons and native typography intact:
+
+* **Color Hierarchy:** `#0C0E0B` obsidian canvas with subtle charcoal-olive radial ambient backdrop (`MetalGreenAmbientBackdrop`), `#141712` `surface1` cards, `#1C2018` `surface2` elevated pills/controls, `#2B3025` `1.dp` hairline borders, `#C6F432` lime accent (`#0C0E0B` `onAccent`), `#FFFFFF` primary ink, `#A1A1AA` secondary text, and `#646862` muted ink.
+* **Sleek Loading & Controls (`MetalGreenComponents.kt`):** Dual-arc orbital `MetalGreenLoadingIndicator`, `MetalGreenContainedLoadingIndicator`, `MetalGreenPullToRefreshIndicator`, `MetalGreenSwitch`, `MetalGreenCircularProgressArtwork`, `MetalGreenEqualizer`, and `#C6F432` primary Play/Pause & action buttons with `1.dp` bordered metallic side controls.
+* **Enlarged Lyrics (`Lyrics.kt`, `MetroLyrics.kt`, `PlayerSyncedLyricsView.kt`):** Displays `40.sp` synced (`36.sp` unsynced) lyrics with tight `-0.6.sp` tracking, crisp `#FFFFFF` active lines, and `#C6F432` word-level/synced accents exclusively when Metal Green is selected.
